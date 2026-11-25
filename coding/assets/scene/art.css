@@ -1,0 +1,39 @@
+/* Each illustration keeps the supplied drawing's coordinate system as it scales. */
+.story-art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.story-art > img,
+.story-art > svg,
+.story-art__vr {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.story-art > .story-art__cliff {
+  width: 50%;
+  object-fit: fill;
+}
+.story-art > .story-art__cliff--right {
+  left: 50%;
+}
+.story-art__vr video,
+.story-art__vr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.story-art--chair {
+  aspect-ratio: 1170 / 299;
+}
+.story-art--browsers > img {
+  object-fit: contain;
+}

@@ -1,11 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
-</head>
-<body>
-    
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F7F7F3" />
+    <meta
+      name="description"
+      content="Hiromu Otsubo’s portfolio. A story about Nagano, curiosity, virtual reality research and designing for the web."
+    />
+    <title>Story · Hiromu Otsubo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23f7f7f3'/%3E%3Ctext x='4' y='27' font-family='serif' font-size='24' fill='%23262824'%3EHO%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header" id="header">
+      <div class="head-inner">
+        <a class="monogram" href="#story" aria-label="Hiromu Otsubo, Story home"
+          >H.O</a
+        >
+        <nav class="menu" aria-label="Main navigation">
+          <a href="#story">Story</a><a href="#work">Work <span>(04)</span></a
+          ><a href="#contact">Contact</a>
+        </nav>
+        <details class="index-menu">
+          <summary>
+            <span class="index-symbol" aria-hidden="true"></span
+            ><span id="index-label">Chapters</span>
+          </summary>
+          <nav class="index-list" aria-label="Page contents"></nav>
+        </details>
+      </div>
+    </header>
+    <div
+      class="portrait"
+      role="img"
+      aria-label="Oil portrait of Hiromu Otsubo in a gold frame"
+      hidden
+    >
+      <img class="portrait-base" alt="" width="618" height="564" />
+      <img class="portrait-overlay" alt="" width="618" height="564" />
+      <video
+        class="portrait-film"
+        muted
+        playsinline
+        preload="none"
+        aria-hidden="true"
+      ></video>
+    </div>
+    <main id="main" tabindex="-1"></main>
+    <noscript
+      ><section>
+        <h1>Hi, I’m Hiromu Otsubo.</h1>
+        <p>I live in Nagano, Japan, surrounded by mountains and nature.</p>
+        <p>
+          Enable JavaScript to explore my story and four web design projects.
+        </p>
+        <a href="mailto:hiromu.otsubo.design@gmail.com">Email me</a>
+      </section></noscript
+    >
+  </body>
 </html>

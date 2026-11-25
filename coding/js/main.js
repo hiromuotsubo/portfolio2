@@ -1,0 +1,490 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { chapters, works, contact } from "./content.js";
+import { media, mountScene, clamp } from "./scenes.js";
+import { createArt } from "./art.js";
+import { createPortrait } from "./portrait.js";
+import "../assets/scene/art.css";
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+const main = document.querySelector("#main");
+const menu = document.querySelector(".index-menu");
+const indexList = menu.querySelector("nav");
+const workNav = document.querySelector('.menu a[href="#work"]');
+const setPortrait = createPortrait();
+const compact = matchMedia(
+  "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 360px) and (max-height: 680px)",
+);
+const number = (n) => String(n + 1).padStart(2, "0");
+const startTimes = chapters.map((_, i) =>
+  chapters.slice(0, i).reduce((n, c) => n + c.paragraphs.length, 0),
+);
+const total = startTimes.at(-1) + chapters.at(-1).paragraphs.length;
+const routes = ["story", "work", "contact"];
+const currentRoute = () =>
+  routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story";
+const positions = new Map();
+const entryPositions = new Map();
+let currentEntry = history.state?.entry || crypto.randomUUID();
+let renderedEntry = currentEntry;
+let reading = false;
+let mountedCompact = compact.matches;
+history.replaceState(
+  { ...history.state, entry: currentEntry },
+  "",
+  location.href,
+);
+let route,
+  controller,
+  version = 0,
+  transition;
+history.scrollRestoration = "manual";
+
+function fillIndex(labels) {
+  indexList.replaceChildren(
+    ...labels.map((text, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.index = i;
+      button.textContent = number(i) + " / " + text;
+      return button;
+    }),
+  );
+  menu.hidden = !labels.length;
+  document.querySelector("#index-label").textContent =
+    route === "work" ? "Projects" : "Chapters";
+}
+function markIndex(i) {
+  // A resize may refresh the old pin before the media-query change is dispatched.
+  if (mountedCompact !== compact.matches) return;
+  indexList.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  indexList.children[i]?.setAttribute("aria-current", "true");
+}
+// The wireframe uses a deliberate line break in each two-line chapter title.
+const lineBreakAfter = [
+  "",
+  "Behind",
+  "Walls,",
+  "Information,",
+  "to",
+  "Behind",
+  "Curious.",
+];
+function heading(i) {
+  const text = chapters[i].title;
+  if (!lineBreakAfter[i]) return text;
+  const end = text.indexOf(lineBreakAfter[i]) + lineBreakAfter[i].length;
+  return (
+    "<span>" +
+    text.slice(0, end) +
+    "</span> <span>" +
+    text.slice(end).trim() +
+    "</span>"
+  );
+}
+function chapterLabel(i) {
+  return number(i) + " / " + chapters[i].name;
+}
+function copy(i, paragraphs, titleTag = "h2") {
+  return (
+    '<div class="copy"><p class="eyebrow">' +
+    chapterLabel(i) +
+    "</p><" +
+    titleTag +
+    ' class="title">' +
+    heading(i) +
+    "</" +
+    titleTag +
+    ">" +
+    paragraphs.map((p) => '<p class="body-copy">' + p + "</p>").join("") +
+    "</div>"
+  );
+}
+function story() {
+  fillIndex(chapters.map((c) => c.name));
+  if (!compact.matches) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.dataset.reading = "";
+    toggle.textContent = reading
+      ? "Use scroll animation"
+      : "Read without animation";
+    indexList.append(toggle);
+  }
+  if (compact.matches || reading) return readingStory();
+  main.innerHTML =
+    '<section class="viewport">' +
+    copy(0, [chapters[0].paragraphs[0]], "h1") +
+    '<div class="stage-art"><div class="art-slot"></div></div><div class="scroll-hint">Scroll to explore</div></section>';
+  const viewport = main.firstElementChild;
+  const panel = viewport.querySelector(".copy");
+  const label = panel.querySelector(".eyebrow"),
+    title = panel.querySelector(".title"),
+    paragraph = panel.querySelector(".body-copy");
+  const slot = viewport.querySelector(".art-slot"),
+    hint = viewport.querySelector(".scroll-hint");
+  const link = document.createElement("a");
+  link.href = "#contact";
+  link.className = "end-link";
+  link.textContent = "Contact";
+  panel.append(link);
+  let chapter = -1,
+    unit = -1,
+    scene;
+  const point = { time: 0 };
+  function render() {
+    const time = Math.min(point.time, total - 0.00001);
+    const i = startTimes.findLastIndex((start) => time >= start);
+    const local = time - startTimes[i],
+      beat = Math.floor(local),
+      frac = local - beat;
+    if (i !== chapter) {
+      scene?.destroy();
+      chapter = i;
+      unit = -1;
+      label.textContent = chapterLabel(i);
+      title.innerHTML = heading(i);
+      scene = mountScene(slot, i);
+      markIndex(i);
+    }
+    if (beat !== unit) {
+      unit = beat;
+      paragraph.textContent = chapters[i].paragraphs[beat];
+      const directsWork = i === 4 && beat === 2;
+      workNav.classList.toggle("cue", directsWork);
+      setPortrait(
+        i === 6 && beat === 1 ? "farewell" : directsWork ? "works" : "story",
+      );
+      link.hidden = !(i === 6 && beat === 1);
+    }
+    // Complete each visual by 80% of its beat, then fade the copy in the final 10%.
+    const enter = time < 0.99 ? 1 : clamp(frac / 0.095);
+    const leave = time >= total - 1 ? 1 : clamp((1 - frac) / 0.095);
+    paragraph.style.opacity = 0.52 + 0.48 * Math.min(enter, leave);
+    const edgeIn = i === 0 ? 1 : clamp(local / 0.11);
+    const edgeOut =
+      i === chapters.length - 1
+        ? 1
+        : clamp((chapters[i].paragraphs.length - local) / 0.11);
+    const edge = Math.min(edgeIn, edgeOut);
+    label.style.opacity = title.style.opacity = 0.72 + 0.28 * edge;
+    slot.style.opacity = edge;
+    scene.update(local);
+    hint.style.opacity = clamp(1 - time * 2.6);
+  }
+  render();
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      id: "story",
+      trigger: viewport,
+      start: "top top",
+      end: () => "+=" + Math.round(innerHeight * 0.86 * total),
+      pin: true,
+      scrub: true,
+      invalidateOnRefresh: true,
+    },
+  });
+  tl.to(point, {
+    time: total,
+    duration: total,
+    ease: "none",
+    onUpdate: render,
+  });
+  return {
+    jump(i) {
+      window.scrollTo(
+        0,
+        tl.scrollTrigger.start +
+          ((tl.scrollTrigger.end - tl.scrollTrigger.start) *
+            (startTimes[i] + 0.16)) /
+            total,
+      );
+    },
+    destroy() {
+      scene?.destroy();
+      tl.scrollTrigger.kill();
+      tl.kill();
+      workNav.classList.remove("cue");
+    },
+  };
+}
+function readingStory() {
+  setPortrait("hidden");
+  main.innerHTML = chapters
+    .map(
+      (c, i) =>
+        '<section class="linear-chapter">' +
+        copy(i, c.paragraphs, i === 0 ? "h1" : "h2") +
+        '<div class="stage-art"><div class="art-slot"></div></div></section>',
+    )
+    .join("");
+  const sections = [...main.children];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) markIndex(sections.indexOf(entry.target));
+    },
+    { rootMargin: "-15% 0px -55% 0px" },
+  );
+  const scenes = sections.map((section, i) => {
+    observer.observe(section);
+    const scene = mountScene(section.querySelector(".art-slot"), i, true);
+    scene.update([2.8, 1.8, 2.8, 2.8, 1.8, 0.72, 1.8][i]);
+    return scene;
+  });
+  const image = new Image();
+  image.src = media("portrait-story.webp");
+  image.alt = "Portrait of Hiromu Otsubo";
+  image.className = "reading-portrait";
+  sections[0].prepend(image);
+  sections
+    .at(-1)
+    .insertAdjacentHTML(
+      "beforeend",
+      '<a href="#contact" class="end-link">Contact</a>',
+    );
+  markIndex(0);
+  return {
+    jump(i) {
+      sections[i].scrollIntoView();
+    },
+    destroy() {
+      observer.disconnect();
+      scenes.forEach((s) => s.destroy());
+    },
+  };
+}
+function work() {
+  fillIndex(works.map((w) => w.title));
+  setPortrait("hidden");
+  main.innerHTML =
+    '<h1 class="sr-only">Selected work</h1>' +
+    works
+      .map(
+        (w, i) =>
+          '<article class="project"><div class="project-copy"><h2>' +
+          number(i) +
+          " / " +
+          w.title +
+          "</h2><p>" +
+          w.description +
+          "</p>" +
+          (w.url
+            ? '<a class="project-link" href="' +
+              w.url +
+              '" target="_blank" rel="noopener noreferrer">View Site ↗</a>'
+            : '<span class="project-link" aria-disabled="true">View Site <small>Unavailable</small></span>') +
+          '</div><img class="project-shot" loading="' +
+          (i ? "lazy" : "eager") +
+          '" alt="' +
+          w.title +
+          ' homepage" src="' +
+          media(w.id + ".webp") +
+          '"><img class="project-under" loading="' +
+          (i ? "lazy" : "eager") +
+          '" alt="" src="' +
+          media(w.id + "-under.webp") +
+          '"></article>',
+      )
+      .join("");
+  const sections = [...main.querySelectorAll(".project")];
+  markIndex(0);
+  const ctx = gsap.context(() => {
+    sections.forEach((s, i) => {
+      ScrollTrigger.create({
+        trigger: s,
+        start: "top 50%",
+        end: "bottom 50%",
+        onToggle: (self) => {
+          if (self.isActive) markIndex(i);
+        },
+      });
+      if (compact.matches) return;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: s,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+      const under = s.querySelector(".project-under");
+      tl.fromTo(
+        under,
+        { yPercent: 24, opacity: 0.15 },
+        { yPercent: 0, opacity: 1, duration: 0.35, ease: "none" },
+      )
+        .to(under, { yPercent: 0, duration: 0.35 })
+        .to(under, { yPercent: 14, opacity: 0.1, duration: 0.3, ease: "none" });
+    });
+  }, main);
+  return {
+    jump(i) {
+      sections[i].scrollIntoView();
+    },
+    destroy() {
+      ctx.revert();
+    },
+  };
+}
+function contactPage() {
+  fillIndex([]);
+  setPortrait("front");
+  main.innerHTML =
+    '<section class="contact"><div class="copy"><p class="eyebrow">Contact</p><h1>' +
+    contact.title +
+    '</h1><p class="contact-copy">' +
+    contact.description +
+    '</p></div><div class="contact-links"><a href="mailto:' +
+    contact.email +
+    '"><span>Email</span><span class="link-detail">' +
+    contact.email +
+    '</span></a><a href="' +
+    contact.scholar +
+    '" rel="noopener noreferrer" target="_blank"><span>Google Scholar</span><span class="link-detail">Research &amp; Publications ↗</span></a></div><div class="stage-art"><div class="art-slot" data-kind="forest"><div class="scene-item"></div></div></div></section>';
+  const art = createArt("forest");
+  main.querySelector(".scene-item").append(art.element);
+  art.update(1);
+  if (!compact.matches)
+    main
+      .querySelector(".stage-art")
+      .animate([{ translate: "0 -4svh" }, { translate: "0 0" }], {
+        duration: 350,
+        easing: "ease-out",
+      });
+  return { destroy() {} };
+}
+function mount(next, scroll, focus = false) {
+  controller?.destroy();
+  mountedCompact = compact.matches;
+  route = next;
+  renderedEntry = currentEntry;
+  document.body.dataset.page = route;
+  document.title = route[0].toUpperCase() + route.slice(1) + " · Hiromu Otsubo";
+  for (const a of document.querySelectorAll(".menu a")) {
+    if (a.hash === "#" + route) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  controller =
+    route === "story" ? story() : route === "work" ? work() : contactPage();
+  ScrollTrigger.refresh();
+  window.scrollTo(0, scroll);
+  ScrollTrigger.update();
+  if (focus) main.focus({ preventScroll: true });
+}
+async function go(next, scroll) {
+  const id = ++version;
+  menu.open = false;
+  transition?.cancel();
+  if (route !== next && !compact.matches) {
+    transition = main.animate([{ opacity: 1 }, { opacity: 0.08 }], {
+      duration: 95,
+      fill: "forwards",
+    });
+    try {
+      await transition.finished;
+    } catch {
+      return;
+    }
+  }
+  if (id !== version) return;
+  transition?.cancel();
+  mount(next, scroll, true);
+  if (!compact.matches)
+    transition = main.animate([{ opacity: 0.08 }, { opacity: 1 }], {
+      duration: 165,
+    });
+}
+// Preserve the chapter or project when the viewport changes reading modes.
+function remountAtCurrentSection(focus = false) {
+  const next = currentRoute();
+  const active =
+    next === route
+      ? Number(indexList.querySelector("[aria-current]")?.dataset.index || 0)
+      : 0;
+  ++version;
+  transition?.cancel();
+  mount(next, 0, focus);
+  if (active > 0) controller.jump?.(active);
+}
+function remember() {
+  if (route) {
+    positions.set(route, scrollY);
+    entryPositions.set(renderedEntry, scrollY);
+  }
+}
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target)) menu.open = false;
+  if (e.target.closest("[data-reading]")) {
+    menu.open = false;
+    reading = !reading;
+    remountAtCurrentSection(true);
+    return;
+  }
+  const button = e.target.closest(".index-list button[data-index]");
+  if (button) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+    controller.jump(Number(button.dataset.index));
+    return;
+  }
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)
+    return;
+  if (a.hash === "#main") {
+    e.preventDefault();
+    main.focus({ preventScroll: true });
+    return;
+  }
+  const next = a.hash.slice(1);
+  if (!routes.includes(next)) return;
+  e.preventDefault();
+  if (next === route && currentRoute() === next) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  remember();
+  if (renderedEntry === currentEntry && currentRoute() === route) {
+    history.replaceState(
+      { scroll: scrollY, entry: renderedEntry },
+      "",
+      location.href,
+    );
+  }
+  currentEntry = crypto.randomUUID();
+  history.pushState(
+    { scroll: positions.get(next) || 0, entry: currentEntry },
+    "",
+    "#" + next,
+  );
+  go(next, positions.get(next) || 0);
+});
+window.addEventListener("popstate", () => {
+  remember();
+  currentEntry = history.state?.entry || crypto.randomUUID();
+  go(
+    currentRoute(),
+    entryPositions.get(currentEntry) ??
+      history.state?.scroll ??
+      positions.get(currentRoute()) ??
+      0,
+  );
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+window.addEventListener("pagehide", () => {
+  if (route === currentRoute())
+    history.replaceState(
+      { scroll: scrollY, entry: currentEntry },
+      "",
+      location.href,
+    );
+});
+compact.addEventListener("change", () => remountAtCurrentSection());
+mount(currentRoute(), history.state?.scroll || 0);
+document.fonts.ready.then(() => ScrollTrigger.refresh());

@@ -1,0 +1,100 @@
+export const chapters = [
+  {
+    name: "Introduction",
+    title: "Hi, I’m Hiromu Otsubo.",
+    paragraphs: [
+      "I live in Nagano, Japan, surrounded by mountains and nature.",
+      "I enjoy taking photographs of the landscapes and little moments I discover around me.",
+      "Here are some of the photographs I’ve taken around Nagano.",
+    ],
+  },
+  {
+    name: "Curiosity",
+    title: "The Little Questions Behind Everyday Things.",
+    paragraphs: [
+      "I’ve always enjoyed discovering the intentions behind the little design choices we encounter in everyday life.",
+      "For example, have you noticed how watches in advertisements often show 10:10? The hands can look like a smile, giving the watch a friendlier impression.",
+    ],
+  },
+  {
+    name: "Awe",
+    title: "Beyond the Walls, Into a Wider World.",
+    paragraphs: [
+      "During my master’s degree, I researched how virtual reality could create a feeling of awe.",
+      "I designed a VR experience where a narrow corridor opened into a vast, snow-covered mountain landscape.",
+      "Through this work, I explored how carefully designed VR experiences could influence human emotions.",
+    ],
+  },
+  {
+    name: "Discovery",
+    title: "The Same Information, A Different Impression.",
+    paragraphs: [
+      "Later, while comparing company websites during my job search, I noticed how differently they could make me feel.",
+      "Even when websites presented similar information, their colors, images, layouts, and content order could leave very different impressions.",
+      "That’s when I became interested in web design as a way to shape how people understand and experience information.",
+    ],
+  },
+  {
+    name: "Creation",
+    title: "From Noticing Design to Making My Own.",
+    paragraphs: [
+      "After starting my career, I wanted to create designs of my own, so I began studying web design alongside my full-time job.",
+      "Through personal projects like Journey and MOTPRI, I’m learning to design websites with visitors in mind—what they’re looking for and how to communicate each site’s message and appeal clearly.",
+      "You can explore more of my work in the Work section above.",
+    ],
+  },
+  {
+    name: "Behind This Site",
+    title: "There’s a Purpose Behind Every Detail.",
+    paragraphs: [
+      "The shadows follow your scrolling, so you can explore the story at your own pace.",
+      "The portrait puts a face to the work. The idea was partly inspired by the living portraits in Harry Potter.",
+      "Also inspired by the storytelling of Soarin’, I wanted these small interactions to make the experience more engaging without making it harder to understand.",
+    ],
+  },
+  {
+    name: "What’s Next",
+    title: "Still Curious. Still Creating.",
+    paragraphs: [
+      "I want to keep creating websites that communicate clearly and become better through learning, feedback, and experimentation.",
+      "Thank you for exploring my story. If something here caught your interest, I’d love to hear from you.",
+    ],
+  },
+];
+
+export const works = [
+  {
+    id: "journey",
+    title: "Journey",
+    description:
+      "A story-driven web experience that captures the beauty of nature.",
+    url: null,
+  },
+  {
+    id: "motpri",
+    title: "MOTPRI",
+    description:
+      "A website for a product brand that conveys its value and appeal.",
+    url: null,
+  },
+  {
+    id: "reday",
+    title: "re:day",
+    description: "A web gallery to look back on everyday moments.",
+    url: null,
+  },
+  {
+    id: "kissa",
+    title: "KISSA OME",
+    description: "A website for a retro-style restaurant centered on omurice.",
+    url: null,
+  },
+];
+
+export const contact = {
+  title: "Let’s Keep in Touch.",
+  description:
+    "Whether it’s about web design, research, or simply sharing ideas, I’d love to hear from you.",
+  email: "hiromu.otsubo.design@gmail.com",
+  scholar: "https://scholar.google.com/citations?user=xiwv18wAAAAJ&hl=ja",
+};
