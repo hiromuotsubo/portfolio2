@@ -41,13 +41,43 @@
           <a href="#story">Story</a><a href="#work">Work <span>(04)</span></a
           ><a href="#contact">Contact</a>
         </nav>
-        <details class="index-menu">
-          <summary>
-            <span class="index-symbol" aria-hidden="true"></span
-            ><span id="index-label">Chapters</span>
-          </summary>
-          <nav class="index-list" aria-label="Page contents"></nav>
-        </details>
+        <div class="header-tools">
+          <button
+            type="button"
+            class="sound-toggle"
+            aria-label="Portrait sound"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.45"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 8h3l4-3v10l-4-3H2z" />
+              <path class="sound-off" d="m13 8 4 4m0-4-4 4" />
+              <path
+                class="sound-on"
+                d="M12 7a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"
+              /></svg
+            ><span
+              ><span class="sound-word">Sound </span
+              ><span class="sound-state">Off</span></span
+            >
+          </button>
+          <details class="index-menu">
+            <summary>
+              <span class="index-symbol" aria-hidden="true"></span
+              ><span id="index-label">Chapters</span>
+            </summary>
+            <nav class="index-list" aria-label="Page contents"></nav>
+          </details>
+        </div>
       </div>
     </header>
     <div
@@ -64,6 +94,25 @@
         height="564"
         aria-hidden="true"
       ></canvas>
+    </div>
+    <div class="voice-panel" role="group" aria-label="Portrait voice" hidden>
+      <div class="voice-controls">
+        <button class="voice-play" type="button" aria-label="Play voice" hidden>
+          <span class="voice-icon" aria-hidden="true"></span
+          ><span class="voice-action">Play voice</span>
+        </button>
+        <button
+          class="voice-cc"
+          type="button"
+          aria-controls="voice-caption"
+          aria-expanded="false"
+          aria-label="Show transcript"
+        >
+          <span aria-hidden="true">CC</span>
+        </button>
+      </div>
+      <p class="voice-caption" id="voice-caption" lang="en" hidden></p>
+      <span class="voice-status sr-only" role="status"></span>
     </div>
     <main id="main" tabindex="-1"></main>
     <noscript

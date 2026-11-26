@@ -9,7 +9,12 @@ export default defineConfig({
     {
       name: "portfolio-media",
       async writeBundle() {
-        for (const name of ["media", "scene"]) {
+        for (const name of [
+          "media",
+          "scene",
+          "audio",
+          "images/portrait-mouth",
+        ]) {
           await mkdir("dist/assets", { recursive: true });
           await cp("assets/" + name, "dist/assets/" + name, {
             recursive: true,

@@ -4,6 +4,7 @@ import { chapters, works, contact } from "./content.js";
 import { media, mountScene, storyStage, clamp } from "./scenes.js";
 import { createArt } from "./art.js";
 import { createPortrait } from "./portrait.js";
+import { createNarration } from "./voice.js";
 import { pinSequence } from "./sequence.js";
 import { projectGallery } from "./projects.js";
 import "../assets/scene/art.css";
@@ -14,7 +15,9 @@ const main = document.querySelector("#main");
 const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
-const setPortrait = createPortrait((on) => workNav.classList.toggle("cue", on));
+const selectPortrait = createNarration(
+  createPortrait((on) => workNav.classList.toggle("cue", on)),
+);
 const compact = matchMedia(
   "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 700px) and (max-height: 620px), (max-width: 360px) and (max-height: 680px)",
 );
@@ -87,6 +90,12 @@ function heading(i) {
 }
 function chapterLabel(i) {
   return number(i) + " / " + chapters[i].name;
+}
+function voiceLine(chapter, beat) {
+  if (chapter === 0) return "intro";
+  if (chapter === 4 && beat === 2) return "creation";
+  if (chapter === 6 && beat === 1) return "outro";
+  return null;
 }
 function bodyText(text) {
   return text.replace(
@@ -180,10 +189,11 @@ function story() {
       count.textContent = number(step);
       previous.setAttribute("aria-disabled", String(step === 0));
       next.setAttribute("aria-disabled", String(step === total - 1));
-      const directsWork = i === 4 && beat === 2;
-      setPortrait(
-        i === 6 && beat === 1 ? "farewell" : directsWork ? "works" : "story",
+      const line = voiceLine(i, beat);
+      selectPortrait(
+        line === "outro" ? "farewell" : line === "creation" ? "works" : "story",
         i === 4 && beat === 1,
+        line,
       );
     }
     stage.update(i, time);
@@ -207,7 +217,7 @@ function story() {
   };
 }
 function readingStory() {
-  setPortrait("hidden");
+  selectPortrait("hidden");
   main.innerHTML = chapters
     .map(
       (c, i) =>
@@ -230,6 +240,36 @@ function readingStory() {
     scene.update([2.8, 1.8, 2.8, 2.8, 1.8, 0.72, 1.8][i]);
     return scene;
   });
+  // In the continuous reading layout, keep the controls beside their sentence.
+  const visible = new Set();
+  let mounted = true;
+  const voiceObserver = new IntersectionObserver(
+    (entries) => {
+      if (!mounted) return;
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+      }
+      const active = [...visible].sort(
+        (a, b) =>
+          Math.abs(a.getBoundingClientRect().top - innerHeight / 2) -
+          Math.abs(b.getBoundingClientRect().top - innerHeight / 2),
+      )[0];
+      selectPortrait("hidden", false, active?.dataset.line, active);
+    },
+    { rootMargin: "-8% 0px -8% 0px" },
+  );
+  for (const [chapter, beat] of [
+    [0, 0],
+    [4, 2],
+    [6, 1],
+  ]) {
+    const anchor = document.createElement("div");
+    anchor.className = "voice-slot";
+    anchor.dataset.line = voiceLine(chapter, beat);
+    sections[chapter].querySelectorAll(".body-copy")[beat].after(anchor);
+    voiceObserver.observe(anchor);
+  }
   const image = new Image();
   image.src = media("portrait-story.webp");
   image.alt = "Portrait of Hiromu Otsubo";
@@ -247,6 +287,9 @@ function readingStory() {
       sections[i].scrollIntoView();
     },
     destroy() {
+      mounted = false;
+      voiceObserver.disconnect();
+      selectPortrait("hidden");
       observer.disconnect();
       scenes.forEach((s) => s.destroy());
     },
@@ -254,12 +297,12 @@ function readingStory() {
 }
 function work() {
   fillIndex(works.map((w) => w.title));
-  setPortrait("hidden");
+  selectPortrait("hidden");
   return projectGallery(main, markIndex, compact.matches);
 }
 function contactPage() {
   fillIndex([]);
-  setPortrait("story");
+  selectPortrait("story");
   main.innerHTML =
     '<section class="contact"><div class="copy"><p class="eyebrow">Contact</p><h1>' +
     contact.title +
