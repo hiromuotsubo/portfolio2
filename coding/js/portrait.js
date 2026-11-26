@@ -1,87 +1,145 @@
 import { media } from "./scenes.js";
 
-// Configure an additional film by filename when a Work-directed glance is available.
-export const portraitFilms = { works: null, farewell: "portrait-smile.mp4" };
+const films = {
+  // At frame 30 the eyes have finished turning up and left (24 fps).
+  works: { file: "portrait-glance.mp4", still: "glance", cueAt: 30 / 24 },
+  farewell: { file: "portrait-smile.mp4", still: "front" },
+};
 
-export function createPortrait() {
+export function createPortrait(onWorkCue = () => {}) {
   const frame = document.querySelector(".portrait");
-  const base = frame.querySelector(".portrait-base");
   const overlay = frame.querySelector(".portrait-overlay");
-  const film = frame.querySelector("video");
+  const canvas = frame.querySelector(".portrait-film");
+  const context = canvas.getContext("2d", { alpha: false });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let state,
-    generation = 0,
-    timer;
-  base.src = media("portrait-story.webp");
-  const hideFilm = () => film.classList.remove("show");
-  film.addEventListener("playing", () => {
-    if (portraitFilms[state] && !motion.matches && !document.hidden)
-      film.classList.add("show");
-  });
-  function finishFilm() {
-    hideFilm();
-    if (state === "farewell") showStill("front", generation);
+    version = 0,
+    blinkTimer,
+    stopFilm;
+  let cue = false;
+  frame.querySelector(".portrait-base").src = media("portrait-story.webp");
+
+  function setCue(active) {
+    if (active === cue) return;
+    cue = active;
+    onWorkCue(active);
   }
-  film.addEventListener("ended", finishFilm);
-  film.addEventListener("error", finishFilm);
+
   async function showStill(name, token) {
-    if (name === "story") {
-      overlay.classList.remove("show");
-      return;
-    }
     overlay.src = media("portrait-" + name + ".webp");
     try {
       await overlay.decode();
     } catch {
       return;
     }
-    if (generation === token) overlay.classList.add("show");
+    if (token === version) overlay.classList.add("show");
   }
-  function blink(token) {
-    timer = setTimeout(
+
+  function scheduleBlink(token) {
+    blinkTimer = setTimeout(
       async () => {
-        if (state !== "story" || generation !== token) return;
         await showStill("blink", token);
-        if (generation !== token) return;
-        timer = setTimeout(() => {
+        if (token !== version) return;
+        blinkTimer = setTimeout(() => {
           overlay.classList.remove("show");
-          blink(token);
+          scheduleBlink(token);
         }, 105);
       },
       5300 + Math.random() * 1900,
     );
   }
+
+  function playFilm(clip, token) {
+    // Decode off-DOM so the artwork has no player chrome or speed-control UI.
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.disablePictureInPicture = true;
+    let animation,
+      timeout,
+      previousTime = -1;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    const close = () => {
+      listeners.abort();
+      cancelAnimationFrame(animation);
+      clearTimeout(timeout);
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+    stopFilm = close;
+
+    async function finish() {
+      if (token !== version || listeners.signal.aborted) return;
+      close();
+      stopFilm = undefined;
+      setCue(state === "works");
+      await showStill(clip.still, token);
+      if (token === version) canvas.classList.remove("show");
+    }
+    function waitForPlayback() {
+      clearTimeout(timeout);
+      timeout = setTimeout(finish, 4000);
+    }
+    function paint() {
+      if (listeners.signal.aborted) return;
+      if (
+        video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+        video.currentTime !== previousTime
+      ) {
+        previousTime = video.currentTime;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.classList.add("show");
+        if (state === "works" && previousTime >= clip.cueAt) setCue(true);
+      }
+      animation = requestAnimationFrame(paint);
+    }
+    video.addEventListener("ended", finish, options);
+    video.addEventListener("error", finish, options);
+    video.addEventListener("waiting", waitForPlayback, options);
+    video.addEventListener("playing", () => clearTimeout(timeout), options);
+    video.src = media(clip.file);
+    waitForPlayback();
+    video
+      .play()
+      .then(() => {
+        if (!listeners.signal.aborted) paint();
+      })
+      .catch(finish);
+  }
+
   function set(next, force = false) {
     if (!force && next === state) return;
     state = next;
+    const token = ++version;
+    clearTimeout(blinkTimer);
+    stopFilm?.();
+    stopFilm = undefined;
+    setCue(false);
+    canvas.classList.remove("show");
+    overlay.classList.remove("show");
     frame.dataset.mode = next;
-    const token = ++generation;
-    clearTimeout(timer);
-    hideFilm();
-    film.pause();
     frame.hidden = false;
     frame.classList.toggle("away", next === "hidden");
     frame.setAttribute("aria-hidden", String(next === "hidden"));
-    overlay.classList.remove("show");
     if (next === "hidden") return;
-    showStill(
-      next === "farewell"
-        ? motion.matches || document.hidden
-          ? "front"
-          : "story"
-        : next,
-      token,
-    );
-    if (motion.matches || document.hidden) return;
-    if (next === "story") blink(token);
-    if (portraitFilms[next]) {
-      film.src = media(portraitFilms[next]);
-      film.play().catch(() => {
-        if (generation === token) finishFilm();
-      });
+
+    const clip = films[next];
+    const animate = !motion.matches && !document.hidden;
+    if (clip && animate && context) {
+      playFilm(clip, token);
+    } else if (next === "story") {
+      if (animate) scheduleBlink(token);
+    } else {
+      showStill(clip?.still ?? next, token);
+      setCue(next === "works");
     }
   }
-  document.addEventListener("visibilitychange", () => set(state, true));
-  motion.addEventListener("change", () => set(state, true));
+
+  document.addEventListener("visibilitychange", () => {
+    if (state && (document.hidden || state === "story")) set(state, true);
+  });
+  motion.addEventListener("change", () => state && set(state, true));
   return set;
 }

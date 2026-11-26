@@ -31,9 +31,13 @@
   height: 100%;
   object-fit: cover;
 }
+.story-art--recap {
+  aspect-ratio: 1420 / 325;
+}
 .story-art--chair {
   aspect-ratio: 1170 / 299;
-}
-.story-art--browsers > img {
-  object-fit: contain;
+  mask-image:
+    linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+    linear-gradient(to bottom, transparent, black 5%, black 94%, transparent);
+  mask-composite: intersect;
 }

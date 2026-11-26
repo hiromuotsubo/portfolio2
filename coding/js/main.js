@@ -1,9 +1,11 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { chapters, works, contact } from "./content.js";
-import { media, mountScene, clamp } from "./scenes.js";
+import { media, mountScene, storyStage, clamp } from "./scenes.js";
 import { createArt } from "./art.js";
 import { createPortrait } from "./portrait.js";
+import { pinSequence } from "./sequence.js";
+import { projectGallery } from "./projects.js";
 import "../assets/scene/art.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,7 +14,7 @@ const main = document.querySelector("#main");
 const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
-const setPortrait = createPortrait();
+const setPortrait = createPortrait((on) => workNav.classList.toggle("cue", on));
 const compact = matchMedia(
   "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 360px) and (max-height: 680px)",
 );
@@ -86,6 +88,12 @@ function heading(i) {
 function chapterLabel(i) {
   return number(i) + " / " + chapters[i].name;
 }
+function bodyText(text) {
+  return text.replace(
+    "the Work section above",
+    'the <a class="inline-work" href="#work">Work</a> section above',
+  );
+}
 function copy(i, paragraphs, titleTag = "h2") {
   return (
     '<div class="copy"><p class="eyebrow">' +
@@ -97,7 +105,9 @@ function copy(i, paragraphs, titleTag = "h2") {
     "</" +
     titleTag +
     ">" +
-    paragraphs.map((p) => '<p class="body-copy">' + p + "</p>").join("") +
+    paragraphs
+      .map((p) => '<p class="body-copy">' + bodyText(p) + "</p>")
+      .join("") +
     "</div>"
   );
 }
@@ -116,13 +126,17 @@ function story() {
   main.innerHTML =
     '<section class="viewport">' +
     copy(0, [chapters[0].paragraphs[0]], "h1") +
-    '<div class="stage-art"><div class="art-slot"></div></div><div class="scroll-hint">Scroll to explore</div></section>';
+    '<div class="stage-art shared-stage"></div><div class="scroll-hint">Scroll to explore</div></section>';
   const viewport = main.firstElementChild;
   const panel = viewport.querySelector(".copy");
   const label = panel.querySelector(".eyebrow"),
     title = panel.querySelector(".title"),
     paragraph = panel.querySelector(".body-copy");
-  const slot = viewport.querySelector(".art-slot"),
+  const stage = storyStage(
+      viewport.querySelector(".shared-stage"),
+      startTimes,
+      chapters.map((c) => c.paragraphs.length),
+    ),
     hint = viewport.querySelector(".scroll-hint");
   const link = document.createElement("a");
   link.href = "#contact";
@@ -130,29 +144,23 @@ function story() {
   link.textContent = "Contact";
   panel.append(link);
   let chapter = -1,
-    unit = -1,
-    scene;
-  const point = { time: 0 };
-  function render() {
-    const time = Math.min(point.time, total - 0.00001);
+    unit = -1;
+  function render(time) {
     const i = startTimes.findLastIndex((start) => time >= start);
     const local = time - startTimes[i],
       beat = Math.floor(local),
       frac = local - beat;
     if (i !== chapter) {
-      scene?.destroy();
       chapter = i;
       unit = -1;
       label.textContent = chapterLabel(i);
       title.innerHTML = heading(i);
-      scene = mountScene(slot, i);
       markIndex(i);
     }
     if (beat !== unit) {
       unit = beat;
-      paragraph.textContent = chapters[i].paragraphs[beat];
+      paragraph.innerHTML = bodyText(chapters[i].paragraphs[beat]);
       const directsWork = i === 4 && beat === 2;
-      workNav.classList.toggle("cue", directsWork);
       setPortrait(
         i === 6 && beat === 1 ? "farewell" : directsWork ? "works" : "story",
       );
@@ -169,43 +177,17 @@ function story() {
         : clamp((chapters[i].paragraphs.length - local) / 0.11);
     const edge = Math.min(edgeIn, edgeOut);
     label.style.opacity = title.style.opacity = 0.72 + 0.28 * edge;
-    slot.style.opacity = edge;
-    scene.update(local);
+    stage.update(i, time);
     hint.style.opacity = clamp(1 - time * 2.6);
   }
-  render();
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      id: "story",
-      trigger: viewport,
-      start: "top top",
-      end: () => "+=" + Math.round(innerHeight * 0.86 * total),
-      pin: true,
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
-  tl.to(point, {
-    time: total,
-    duration: total,
-    ease: "none",
-    onUpdate: render,
-  });
+  const sequence = pinSequence(viewport, "story", total, 0.86, render);
   return {
     jump(i) {
-      window.scrollTo(
-        0,
-        tl.scrollTrigger.start +
-          ((tl.scrollTrigger.end - tl.scrollTrigger.start) *
-            (startTimes[i] + 0.16)) /
-            total,
-      );
+      sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
-      scene?.destroy();
-      tl.scrollTrigger.kill();
-      tl.kill();
-      workNav.classList.remove("cue");
+      stage.destroy();
+      sequence.destroy();
     },
   };
 }
@@ -258,79 +240,11 @@ function readingStory() {
 function work() {
   fillIndex(works.map((w) => w.title));
   setPortrait("hidden");
-  main.innerHTML =
-    '<h1 class="sr-only">Selected work</h1>' +
-    works
-      .map(
-        (w, i) =>
-          '<article class="project"><div class="project-copy"><h2>' +
-          number(i) +
-          " / " +
-          w.title +
-          "</h2><p>" +
-          w.description +
-          "</p>" +
-          (w.url
-            ? '<a class="project-link" href="' +
-              w.url +
-              '" target="_blank" rel="noopener noreferrer">View Site ↗</a>'
-            : '<span class="project-link" aria-disabled="true">View Site <small>Unavailable</small></span>') +
-          '</div><img class="project-shot" loading="' +
-          (i ? "lazy" : "eager") +
-          '" alt="' +
-          w.title +
-          ' homepage" src="' +
-          media(w.id + ".webp") +
-          '"><img class="project-under" loading="' +
-          (i ? "lazy" : "eager") +
-          '" alt="" src="' +
-          media(w.id + "-under.webp") +
-          '"></article>',
-      )
-      .join("");
-  const sections = [...main.querySelectorAll(".project")];
-  markIndex(0);
-  const ctx = gsap.context(() => {
-    sections.forEach((s, i) => {
-      ScrollTrigger.create({
-        trigger: s,
-        start: "top 50%",
-        end: "bottom 50%",
-        onToggle: (self) => {
-          if (self.isActive) markIndex(i);
-        },
-      });
-      if (compact.matches) return;
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: s,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-      const under = s.querySelector(".project-under");
-      tl.fromTo(
-        under,
-        { yPercent: 24, opacity: 0.15 },
-        { yPercent: 0, opacity: 1, duration: 0.35, ease: "none" },
-      )
-        .to(under, { yPercent: 0, duration: 0.35 })
-        .to(under, { yPercent: 14, opacity: 0.1, duration: 0.3, ease: "none" });
-    });
-  }, main);
-  return {
-    jump(i) {
-      sections[i].scrollIntoView();
-    },
-    destroy() {
-      ctx.revert();
-    },
-  };
+  return projectGallery(main, markIndex, compact.matches);
 }
 function contactPage() {
   fillIndex([]);
-  setPortrait("front");
+  setPortrait("story");
   main.innerHTML =
     '<section class="contact"><div class="copy"><p class="eyebrow">Contact</p><h1>' +
     contact.title +
@@ -346,13 +260,6 @@ function contactPage() {
   const art = createArt("forest");
   main.querySelector(".scene-item").append(art.element);
   art.update(1);
-  if (!compact.matches)
-    main
-      .querySelector(".stage-art")
-      .animate([{ translate: "0 -4svh" }, { translate: "0 0" }], {
-        duration: 350,
-        easing: "ease-out",
-      });
   return { destroy() {} };
 }
 function mount(next, scroll, focus = false) {
@@ -373,28 +280,23 @@ function mount(next, scroll, focus = false) {
   ScrollTrigger.update();
   if (focus) main.focus({ preventScroll: true });
 }
-async function go(next, scroll) {
+function go(next, scroll) {
   const id = ++version;
   menu.open = false;
-  transition?.cancel();
-  if (route !== next && !compact.matches) {
-    transition = main.animate([{ opacity: 1 }, { opacity: 0.08 }], {
-      duration: 95,
-      fill: "forwards",
-    });
-    try {
-      await transition.finished;
-    } catch {
-      return;
-    }
+  transition?.skipTransition();
+  const change = () => {
+    if (id === version) mount(next, scroll, true);
+  };
+  if (route === next || compact.matches || !document.startViewTransition) {
+    change();
+    return;
   }
-  if (id !== version) return;
-  transition?.cancel();
-  mount(next, scroll, true);
-  if (!compact.matches)
-    transition = main.animate([{ opacity: 0.08 }, { opacity: 1 }], {
-      duration: 165,
-    });
+  // Only the named copy and illustration regions participate. Header and frame stay live.
+  const active = document.startViewTransition(change);
+  transition = active;
+  active.finished.then(() => {
+    if (transition === active) transition = null;
+  });
 }
 // Preserve the chapter or project when the viewport changes reading modes.
 function remountAtCurrentSection(focus = false) {
@@ -404,7 +306,7 @@ function remountAtCurrentSection(focus = false) {
       ? Number(indexList.querySelector("[aria-current]")?.dataset.index || 0)
       : 0;
   ++version;
-  transition?.cancel();
+  transition?.skipTransition();
   mount(next, 0, focus);
   if (active > 0) controller.jump?.(active);
 }

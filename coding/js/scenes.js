@@ -6,13 +6,13 @@ const ease = (value) => {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
 };
-const phase = (time, start, duration) => ease((time - start) / duration);
+export const phase = (time, start, duration) => ease((time - start) / duration);
 const kinds = [
   "forest",
   "clock",
   "cliffs",
   "chair",
-  "browsers",
+  "creation",
   "recap",
   "walker",
 ];
@@ -112,26 +112,20 @@ export function mountScene(host, index, still = false) {
   const item = document.createElement("div");
   item.className = "scene-item";
   wrapper.append(item);
-  function addArt(type) {
-    const art = createArt(type);
-    item.replaceChildren(art.element);
-    return art;
-  }
-  let art = addArt(kind === "recap" ? "forest" : kind);
-  let strip, pair, film;
-
-  if (index === 2)
-    film = researchFilm(art.element.querySelector("[data-vr]"), still);
-  if (index === 4) {
-    pair = creationPair();
-    wrapper.append(pair);
-  }
-  let previousMotif = 0;
+  const art = kind === "creation" ? null : createArt(kind);
+  if (art) item.append(art.element);
+  let strip;
+  const film =
+    kind === "cliffs"
+      ? researchFilm(art.element.querySelector("[data-vr]"), still)
+      : null;
+  const pair = kind === "creation" ? creationPair() : null;
+  if (pair) item.replaceWith(pair);
   function update(t) {
     switch (kind) {
       case "forest": {
         const reveal = phase(t, 2, 0.62);
-        art.update(0.18 + 0.82 * phase(t, 0, 0.75));
+        art.update(phase(t, 0, 0.76));
         item.style.opacity = 1 - reveal;
         item.style.transform =
           "translateY(" + (2 * phase(t, 1, 0.68) + 6 * reveal) + "%)";
@@ -157,35 +151,20 @@ export function mountScene(host, index, still = false) {
       case "chair":
         art.update(0.5 * phase(t, 1, 0.72) + 0.5 * phase(t, 2, 0.72));
         break;
-      case "browsers": {
-        const mix = phase(t, 0.93, 0.23);
-        item.style.opacity = 1 - mix;
-        pair.style.opacity = mix;
-        pair.querySelectorAll("img").forEach((img, i) => {
-          const reveal = phase(t, 1 + i * 0.07, 0.59);
-          img.style.clipPath =
-            "inset(" +
-            (1 - reveal) * 50 +
-            "% " +
-            (1 - reveal) * 50 +
-            "% round 2px)";
-        });
+      case "creation": {
+        const appear = 0.18 + 0.82 * phase(t, 0, 0.64);
+        pair.style.opacity = appear;
+        pair.style.transform = `translateY(${(1 - appear) * 16}px)`;
+        // The matte retreats down the screen, leaving the fine outline in place.
+        const reveal = phase(t, 1, 0.74);
+        pair.style.setProperty("--reveal", reveal);
         break;
       }
       case "recap": {
-        const motifs = ["forest", "clock", "cliffs", "chair"];
-        const scaled = Math.min(3.999, Math.max(0, t) * 4.6);
-        const motif = Math.floor(scaled);
-        if (motif !== previousMotif) {
-          art = addArt(motifs[motif]);
-          previousMotif = motif;
-        }
-        art.update(0.78);
-        const local = scaled - motif;
-        item.style.opacity =
-          (motif === 0 ? 1 : phase(local, 0, 0.16)) *
-          (motif === 3 ? 1 : 1 - phase(local, 0.83, 0.17)) *
-          (1 - phase(t, 0.89, 0.17));
+        art.update(phase(t, 0, 0.74));
+        const exit = phase(t, 1, 0.28);
+        item.style.opacity = 1 - exit;
+        item.style.transform = `translateY(${exit * 12}%)`;
         break;
       }
       case "walker":
@@ -198,6 +177,54 @@ export function mountScene(host, index, still = false) {
     update,
     destroy() {
       film?.destroy();
+    },
+  };
+}
+
+// Only adjacent chapters coexist during a handoff; backwards travel uses the same layers.
+export function storyStage(host, starts, lengths) {
+  const live = new Map();
+  function layer(index) {
+    if (!live.has(index)) {
+      const slot = document.createElement("div");
+      slot.className = "art-slot";
+      slot.style.zIndex = index;
+      host.append(slot);
+      live.set(index, { slot, scene: mountScene(slot, index) });
+    }
+    return live.get(index);
+  }
+  function release(index) {
+    const { slot, scene } = live.get(index);
+    scene.destroy();
+    slot.remove();
+    live.delete(index);
+  }
+  function update(index, time) {
+    const boundary = starts[index];
+    const local = time - boundary;
+    const length = lengths[index];
+    const before = local < 0.16 && index > 0;
+    const after = length - local <= 0.16 && index < starts.length - 1;
+    const left = before ? index - 1 : index;
+    const right = after ? index + 1 : index;
+    for (const key of live.keys()) if (key < left || key > right) release(key);
+    const blend = left === right ? 0 : phase(time, starts[right] - 0.16, 0.32);
+    for (let i = left; i <= right; i++) {
+      const { slot, scene } = layer(i);
+      const incoming = i === right && left !== right;
+      const opacity = incoming ? blend : 1 - blend;
+      const offset = incoming ? (1 - blend) * 15 : -blend * 15;
+      slot.style.opacity = opacity;
+      slot.style.transform = `translateY(${offset}px)`;
+      slot.setAttribute("aria-hidden", String(i !== index));
+      scene.update(Math.min(lengths[i], Math.max(0, time - starts[i])));
+    }
+  }
+  return {
+    update,
+    destroy() {
+      for (const key of live.keys()) release(key);
     },
   };
 }
