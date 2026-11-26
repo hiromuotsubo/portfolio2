@@ -118,7 +118,10 @@ video {
 .menu a.cue {
   color: #4b614b;
 }
-.menu a.cue::after {
+.menu a[href="#work"] {
+  transition: color 0.5s;
+}
+.menu a[href="#work"]::after {
   transition-duration: 0.5s;
 }
 .inline-work {
@@ -206,13 +209,25 @@ summary::-webkit-details-marker {
   height: 100%;
   object-fit: cover;
 }
-.portrait-overlay,
+.portrait-front,
 .portrait-film {
   opacity: 0;
   transition: opacity 0.15s linear;
 }
-.portrait[data-mode="story"] .portrait-overlay {
-  transition-duration: 65ms;
+.portrait-guide {
+  opacity: 0;
+  transition: opacity 0.76s cubic-bezier(0.8, 0, 0.2, 1);
+}
+.portrait-guide.show {
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
+}
+.portrait-film[data-detail="eyes"] {
+  mask-image: radial-gradient(
+    ellipse 16% 9% at 44% 34%,
+    #000 48%,
+    transparent 100%
+  );
 }
 .portrait-film {
   mask-image: radial-gradient(
@@ -222,11 +237,12 @@ summary::-webkit-details-marker {
   );
 }
 .portrait-film.show,
-.portrait-overlay.show {
+.portrait-front.show {
   opacity: 1;
 }
 .portrait.away {
   opacity: 0;
+  transition-duration: 0.76s;
 }
 .viewport,
 .project,

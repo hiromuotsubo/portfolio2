@@ -183,6 +183,7 @@ function story() {
       const directsWork = i === 4 && beat === 2;
       setPortrait(
         i === 6 && beat === 1 ? "farewell" : directsWork ? "works" : "story",
+        i === 4 && beat === 1,
       );
     }
     stage.update(i, time);
