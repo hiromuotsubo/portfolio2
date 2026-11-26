@@ -44,20 +44,24 @@ export function projectGallery(main, select, reduced) {
       description.textContent = w.description;
       shot.src = media(w.id + ".webp");
       shot.alt = w.title + " homepage";
-      const link = document.createElement(w.url ? "a" : "span");
+      const link = document.createElement("a");
       link.className = "project-link";
-      link.textContent = "View Site";
-      if (w.url) {
-        link.href = w.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      } else {
-        link.setAttribute("aria-disabled", "true");
-        const status = document.createElement("small");
-        status.textContent = "Link unavailable";
-        link.append(status);
-      }
+      link.textContent = w.url ? "View Site" : "View full preview";
+      link.setAttribute(
+        "aria-label",
+        (w.url ? "Visit " : "Open full preview of ") +
+          w.title +
+          " in a new tab",
+      );
+      link.href = w.url || shot.src;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
       action.replaceChildren(link);
+      if (!w.url) {
+        const status = document.createElement("small");
+        status.textContent = "Live site unavailable";
+        action.append(status);
+      }
       prepare(i + 1);
       prepare(i - 1);
     }

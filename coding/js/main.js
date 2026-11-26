@@ -16,7 +16,7 @@ const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
 const setPortrait = createPortrait((on) => workNav.classList.toggle("cue", on));
 const compact = matchMedia(
-  "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 360px) and (max-height: 680px)",
+  "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 700px) and (max-height: 620px), (max-width: 360px) and (max-height: 680px)",
 );
 const number = (n) => String(n + 1).padStart(2, "0");
 const startTimes = chapters.map((_, i) =>
@@ -94,9 +94,10 @@ function bodyText(text) {
     'the <a class="inline-work" href="#work">Work</a> section above',
   );
 }
-function copy(i, paragraphs, titleTag = "h2") {
+function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
-    '<div class="copy"><p class="eyebrow">' +
+    (staged ? '<div class="copy" inert>' : '<div class="copy">') +
+    '<p class="eyebrow">' +
     chapterLabel(i) +
     "</p><" +
     titleTag +
@@ -105,9 +106,21 @@ function copy(i, paragraphs, titleTag = "h2") {
     "</" +
     titleTag +
     ">" +
+    (staged ? '<div class="passages">' : "") +
     paragraphs
-      .map((p) => '<p class="body-copy">' + bodyText(p) + "</p>")
+      .map((p, j) => {
+        const body = '<p class="body-copy">' + bodyText(p) + "</p>";
+        if (!staged) return body;
+        const last = i === chapters.length - 1 && j === paragraphs.length - 1;
+        return (
+          '<div class="passage" inert>' +
+          body +
+          (last ? '<a class="end-link" href="#contact">Contact</a>' : "") +
+          "</div>"
+        );
+      })
       .join("") +
+    (staged ? "</div>" : "") +
     "</div>"
   );
 }
@@ -124,63 +137,64 @@ function story() {
   }
   if (compact.matches || reading) return readingStory();
   main.innerHTML =
-    '<section class="viewport">' +
-    copy(0, [chapters[0].paragraphs[0]], "h1") +
-    '<div class="stage-art shared-stage"></div><div class="scroll-hint">Scroll to explore</div></section>';
+    '<section class="viewport"><div class="story-captions">' +
+    chapters.map((c, i) => copy(i, c.paragraphs, "h1", true)).join("") +
+    '</div><div class="stage-art shared-stage"></div><div class="scroll-hint">Scroll to explore</div>' +
+    '<nav class="story-stepper" aria-label="Story passages"><span class="step-count"><span class="sr-only">Passage </span><span class="step-number"></span><span aria-hidden="true"> / </span><span class="sr-only"> of </span>' +
+    total +
+    "</span>" +
+    '<button type="button" aria-label="Previous passage">←</button><button type="button" aria-label="Next passage">→</button></nav></section>';
   const viewport = main.firstElementChild;
-  const panel = viewport.querySelector(".copy");
-  const label = panel.querySelector(".eyebrow"),
-    title = panel.querySelector(".title"),
-    paragraph = panel.querySelector(".body-copy");
+  const panels = [...viewport.querySelectorAll(".story-captions .copy")];
+  const passages = panels.map(
+    (panel) => panel.querySelector(".passages").children,
+  );
   const stage = storyStage(
       viewport.querySelector(".shared-stage"),
       startTimes,
       chapters.map((c) => c.paragraphs.length),
     ),
     hint = viewport.querySelector(".scroll-hint");
-  const link = document.createElement("a");
-  link.href = "#contact";
-  link.className = "end-link";
-  link.textContent = "Contact";
-  panel.append(link);
+  const stepper = viewport.querySelector(".story-stepper");
+  const count = stepper.querySelector(".step-number");
+  const [previous, next] = stepper.querySelectorAll("button");
   let chapter = -1,
-    unit = -1;
+    step = 0,
+    activePassage;
   function render(time) {
     const i = startTimes.findLastIndex((start) => time >= start);
     const local = time - startTimes[i],
-      beat = Math.floor(local),
-      frac = local - beat;
+      beat = Math.floor(local);
     if (i !== chapter) {
+      if (chapter >= 0) panels[chapter].inert = true;
       chapter = i;
-      unit = -1;
-      label.textContent = chapterLabel(i);
-      title.innerHTML = heading(i);
+      panels[i].inert = false;
       markIndex(i);
     }
-    if (beat !== unit) {
-      unit = beat;
-      paragraph.innerHTML = bodyText(chapters[i].paragraphs[beat]);
+    const passage = passages[i][beat];
+    if (passage !== activePassage) {
+      if (activePassage) activePassage.inert = true;
+      activePassage = passage;
+      passage.inert = false;
+      step = startTimes[i] + beat;
+      count.textContent = number(step);
+      previous.setAttribute("aria-disabled", String(step === 0));
+      next.setAttribute("aria-disabled", String(step === total - 1));
       const directsWork = i === 4 && beat === 2;
       setPortrait(
         i === 6 && beat === 1 ? "farewell" : directsWork ? "works" : "story",
       );
-      link.hidden = !(i === 6 && beat === 1);
     }
-    // Complete each visual by 80% of its beat, then fade the copy in the final 10%.
-    const enter = time < 0.99 ? 1 : clamp(frac / 0.095);
-    const leave = time >= total - 1 ? 1 : clamp((1 - frac) / 0.095);
-    paragraph.style.opacity = 0.52 + 0.48 * Math.min(enter, leave);
-    const edgeIn = i === 0 ? 1 : clamp(local / 0.11);
-    const edgeOut =
-      i === chapters.length - 1
-        ? 1
-        : clamp((chapters[i].paragraphs.length - local) / 0.11);
-    const edge = Math.min(edgeIn, edgeOut);
-    label.style.opacity = title.style.opacity = 0.72 + 0.28 * edge;
     stage.update(i, time);
     hint.style.opacity = clamp(1 - time * 2.6);
   }
   const sequence = pinSequence(viewport, "story", total, 0.86, render);
+  previous.onclick = () => {
+    if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
+  };
+  next.onclick = () => {
+    if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
+  };
   return {
     jump(i) {
       sequence.seek(startTimes[i] + 0.16);
@@ -256,7 +270,7 @@ function contactPage() {
     contact.email +
     '</span></a><a href="' +
     contact.scholar +
-    '" rel="noopener noreferrer" target="_blank"><span>Google Scholar</span><span class="link-detail">Research &amp; Publications ↗</span></a></div><div class="stage-art"><div class="art-slot" data-kind="forest"><div class="scene-item"></div></div></div></section>';
+    '" rel="noopener noreferrer" target="_blank"><span>Google Scholar</span><span class="link-detail">Research &amp; Publications</span></a></div><div class="stage-art"><div class="art-slot" data-kind="forest"><div class="scene-item"></div></div></div></section>';
   const art = createArt("forest");
   main.querySelector(".scene-item").append(art.element);
   art.update(1);

@@ -1,36 +1,28 @@
-import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// The native scroll position is the clock for the entire stage.
+// The pin and the illustration use the same scroll position, including after
+// layout refreshes. There is no second playhead to restore on back or reload.
 export function pinSequence(stage, id, units, screensPerUnit, render) {
-  const cursor = { time: 0 };
+  const draw = (self) =>
+    render(Math.min(units - 0.00001, self.progress * units));
   render(0);
-  const timeline = gsap.timeline({
-    scrollTrigger: {
-      id,
-      trigger: stage,
-      start: "top top",
-      end: () => "+=" + Math.round(innerHeight * screensPerUnit * units),
-      pin: true,
-      scrub: true,
-      // Refresh may restore a scrubbed timeline silently after a history reload.
-      onRefresh: (trigger) =>
-        render(Math.min(units - 0.00001, trigger.progress * units)),
-    },
-  });
-  timeline.to(cursor, {
-    time: units,
-    duration: units,
-    ease: "none",
-    onUpdate: () => render(Math.min(units - 0.00001, cursor.time)),
+  const trigger = ScrollTrigger.create({
+    id,
+    trigger: stage,
+    start: "top top",
+    end: () => "+=" + Math.round(innerHeight * screensPerUnit * units),
+    pin: true,
+    onUpdate: draw,
+    onRefresh: draw,
   });
   return {
-    seek(time) {
-      const { start, end } = timeline.scrollTrigger;
-      window.scrollTo(0, start + ((end - start) * time) / units);
+    seek(time, behavior = "auto") {
+      const { start, end } = trigger;
+      window.scrollTo({
+        top: start + ((end - start) * time) / units,
+        behavior,
+      });
     },
-    destroy() {
-      timeline.scrollTrigger.kill();
-      timeline.kill();
-    },
+    destroy: () => trigger.kill(),
   };
 }

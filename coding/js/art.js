@@ -186,7 +186,7 @@ function createTraveler(sheet, name) {
 function walker(element) {
   const sheet = svgElement(
     "svg",
-    { viewBox: "0 0 2172 724", preserveAspectRatio: "xMidYMax meet" },
+    { viewBox: "0 65 2172 615", preserveAspectRatio: "xMidYMax meet" },
     element,
   );
   sprite(sheet, "sprig", 0, 537, 190, 123);
@@ -209,7 +209,7 @@ function walker(element) {
   const nib = [450, 538],
     start = 445,
     end = 2072,
-    scale = 0.88;
+    scale = 1.02;
   const phase = (p) => p * 4.6 * 2 * Math.PI;
   const contact = (p) => 646 + 7 * Math.sin(p * 3 * Math.PI);
   const samples = 256;

@@ -31,6 +31,9 @@
   height: 100%;
   object-fit: cover;
 }
+.story-art--walker {
+  aspect-ratio: 2172 / 615;
+}
 .story-art--recap {
   aspect-ratio: 1420 / 325;
 }
