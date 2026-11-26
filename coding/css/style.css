@@ -492,8 +492,18 @@ figure {
 [data-kind="clock"] .scene-item {
   width: min(74%, 1110px, 294cqh);
 }
+/* Size the VR recording inside the shared Story stage, after the copy and
+   above the navigation. Only the artwork inside this box is scroll-driven. */
+[data-kind="cliffs"] .scene-wrap {
+  inset: 0 var(--gutter) min(5svh, 12cqh);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
 [data-kind="cliffs"] .scene-item {
-  width: min(70%, 1050px, 294cqh);
+  position: relative;
+  inset: auto;
+  width: min(100cqw, calc(100cqh * 255 / 122), 1020px);
 }
 [data-kind="chair"] .scene-item {
   width: min(82%, 1260px, calc((100cqh - 3svh) * 3.9));
@@ -564,17 +574,6 @@ figure {
   width: 100%;
   aspect-ratio: 1.92;
   object-fit: cover;
-}
-.art-slot .vr-film,
-.art-slot .vr-still {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-.art-slot .vr-film {
-  opacity: 0;
 }
 .story-stepper {
   display: none;
@@ -920,8 +919,7 @@ figure {
     width: 120%;
     height: min(100%, 40vw);
   }
-  [data-kind="clock"] .scene-item,
-  [data-kind="cliffs"] .scene-item {
+  [data-kind="clock"] .scene-item {
     width: min(110%, 294cqh);
   }
   [data-kind="chair"] .scene-item {
