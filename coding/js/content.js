@@ -36,6 +36,7 @@ export const chapters = [
   },
   {
     name: "Creation",
+    portraitByPassage: { 2: "works" },
     title: "From Noticing Design to Making My Own.",
     paragraphs: [
       "After starting my career, I wanted to create designs of my own, so I began studying web design alongside my full-time job.",
@@ -45,6 +46,7 @@ export const chapters = [
   },
   {
     name: "Behind This Site",
+    portraitByPassage: { 1: "departure", 2: "clouds" },
     title: "There’s a Purpose Behind Every Detail.",
     paragraphs: [
       "The shadows follow your scrolling, so you can explore the story at your own pace.",
@@ -68,28 +70,33 @@ export const works = [
     title: "Journey",
     description:
       "A story-driven web experience that captures the beauty of nature.",
-    url: null,
+    url: "https://www.hiromuotsubo.com/",
   },
   {
     id: "motpri",
     title: "MOTPRI",
     description:
       "A website for a product brand that conveys its value and appeal.",
-    url: null,
+    url: "https://motpri.vercel.app/en",
   },
   {
     id: "reday",
     title: "re:day",
     description: "A web gallery to look back on everyday moments.",
-    url: null,
+    url: "https://hiromuotsubo.me/apps/re-day/index.html",
   },
   {
     id: "kissa",
     title: "KISSA OME",
     description: "A website for a retro-style restaurant centered on omurice.",
-    url: null,
+    url: "./works/kissa-ome/index.html",
   },
 ];
+
+// Left-to-right order of the two project screens in the Creation chapter.
+export const creationWorks = ["motpri", "journey"].map((id) =>
+  works.find((work) => work.id === id),
+);
 
 export const contact = {
   title: "Let’s Keep in Touch.",

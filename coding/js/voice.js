@@ -207,7 +207,7 @@ export function createNarration(setPortrait) {
     try {
       const unlock = getContext(gesture); // resume synchronously from the button
       const animate = !slot && !motion.matches;
-      const fades = [...document.querySelectorAll(".portrait-guide")].flatMap(
+      const fades = [...document.querySelectorAll(".portrait-gesture")].flatMap(
         (el) => el.getAnimations().map((a) => a.finished),
       );
       const [, buffer, ready] = await Promise.all([

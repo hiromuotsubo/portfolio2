@@ -2,7 +2,12 @@ import { media } from "./scenes.js";
 
 // Coordinates of the supplied painting's inner lip on the 618 × 564 master.
 const aperture = [40, 38, 538, 482];
-const pointAt = 72 / 24;
+const gestures = {
+  works: { file: "portrait-guide.mp4", cueAt: 72 / 24 },
+  departure: { file: "portrait-departure.mp4" },
+  clouds: { file: "portrait-clouds.mp4" },
+};
+const passageDelay = 600;
 const blinkEnd = 34 / 24;
 
 function decoder(file) {
@@ -104,18 +109,19 @@ export function createPortrait(onWorkCue = () => {}) {
   const context = film.getContext("2d", { alpha: false });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   frame.querySelector(".portrait-base").src = media("portrait-story.webp");
-  let state,
-    guide,
-    prepared,
-    playing,
-    blinkTimer,
-    warm = false;
+  let state, overlay, prepared, playing, timer;
+  let warm = false;
+
+  function prepare(clip) {
+    if (prepared?.clip === clip) return;
+    if (prepared) release(prepared.video);
+    prepared = clip ? { clip, video: decoder(clip.file) } : null;
+  }
 
   function scheduleBlink(delay = 5400 + Math.random() * 1800) {
-    clearTimeout(blinkTimer);
-    const resting = state === "story" || (state === "works" && !guide);
-    if (resting && context && !motion.matches && !document.hidden)
-      blinkTimer = setTimeout(playBlink, delay);
+    clearTimeout(timer);
+    if (state !== "hidden" && !overlay && !playing && context && !motion.matches && !document.hidden)
+      timer = setTimeout(playBlink, delay);
   }
   function playBlink() {
     playing = playClip(
@@ -133,94 +139,109 @@ export function createPortrait(onWorkCue = () => {}) {
     );
   }
 
-  function retireGuide() {
-    if (!guide) return;
-    const outgoing = guide;
-    guide = null;
+  function retireOverlay() {
+    if (!overlay) return;
+    const outgoing = overlay;
+    overlay = null;
     outgoing.classList.remove("show");
-    // A rapid re-entry gets its own surface. The retiring pose is never
-    // overwritten with frame zero while it is still visible.
+    // Keep the last drawn frame during the dissolve, independently of its decoder.
     Promise.allSettled(outgoing.getAnimations().map((a) => a.finished)).then(
       () => outgoing.remove(),
     );
   }
-  function playGuide() {
+
+  function playGesture() {
+    const { clip, video } = prepared;
+    prepared = null;
     const canvas = document.createElement("canvas");
     canvas.width = film.width;
     canvas.height = film.height;
-    canvas.className = "portrait-guide";
+    canvas.className = "portrait-gesture";
+    canvas.dataset.gesture = state;
     canvas.setAttribute("aria-hidden", "true");
     const ctx = canvas.getContext("2d");
+    const pointsToWork = clip === gestures.works;
     if (!ctx) {
-      if (prepared) release(prepared);
-      prepared = null;
+      release(video);
+      if (pointsToWork) onWorkCue(true);
       scheduleBlink();
-      onWorkCue(true);
       return;
     }
-    guide = canvas;
+    overlay = canvas;
     frame.append(canvas);
-    // Establish the transparent start even when the prefetched clip is ready.
     canvas.getBoundingClientRect();
-    const video = prepared || decoder("portrait-guide.mp4");
-    prepared = null;
     let cued = false;
     playing = playClip(
       video,
       (source, time) => {
         ctx.drawImage(source, ...aperture);
         canvas.classList.add("show");
-        if (!cued && time >= pointAt) {
+        if (pointsToWork && !cued && time >= clip.cueAt) {
           cued = true;
           onWorkCue(true);
         }
       },
       (ok) => {
         playing = null;
-        if (!ok) {
-          retireGuide();
-          scheduleBlink();
-        }
-        if (!cued) onWorkCue(true);
+        if (!pointsToWork || !ok) retireOverlay();
+        if (pointsToWork && !cued) onWorkCue(true);
+        scheduleBlink();
       },
     );
   }
 
+  function startOrWait(blinkDelay) {
+    clearTimeout(timer);
+    if (motion.matches || document.hidden || state === "hidden") return;
+    if (prepared && prepared.clip === gestures[state]) {
+      if (state === "works") playGesture();
+      else timer = setTimeout(playGesture, passageDelay);
+    } else {
+      scheduleBlink(blinkDelay);
+    }
+  }
+
   function set(next, prepareGuide = false, force = false) {
     warm = prepareGuide;
-    if (warm && !motion.matches && !prepared)
-      prepared = decoder("portrait-guide.mp4");
-    if (prepared && !warm && (next !== "works" || motion.matches)) {
-      release(prepared);
-      prepared = null;
+    const clip = gestures[next];
+    if (next === state && !force) {
+      // Warm up Work during the preceding sentence or its spoken invitation.
+      // A completed 06 gesture stays consumed until the actual passage changes.
+      if (!clip) prepare(warm && !motion.matches ? gestures.works : undefined);
+      return;
     }
-    if (next === state && !force) return;
     const previous = state;
     state = next;
-    clearTimeout(blinkTimer);
+    clearTimeout(timer);
     playing?.cancel();
     playing = null;
-    retireGuide();
+    retireOverlay();
     film.classList.remove("show");
     onWorkCue(false);
+    prepare(motion.matches ? undefined : clip ?? (warm ? gestures.works : undefined));
     frame.dataset.mode = next;
     frame.hidden = false;
     frame.classList.toggle("away", next === "hidden");
     frame.setAttribute("aria-hidden", String(next === "hidden"));
-    if (next === "works") {
-      if (motion.matches) onWorkCue(true);
-      else playGuide();
-    } else if (next === "story") {
-      scheduleBlink(previous === "works" ? 900 : undefined);
-    }
+    if (next === "works" && motion.matches) onWorkCue(true);
+    else startOrWait(previous === "works" ? 900 : undefined);
+  }
+
+  function suspend() {
+    clearTimeout(timer);
+    playing?.pause();
+  }
+  function resume() {
+    if (!state || document.hidden) return;
+    if (playing) playing.resume();
+    else startOrWait();
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      clearTimeout(blinkTimer);
-      playing?.pause();
-    } else if (playing) playing.resume();
-    else scheduleBlink();
+    if (document.hidden) suspend();
+    else resume();
   });
+  window.addEventListener("pagehide", suspend);
+  window.addEventListener("pageshow", (event) => { if (event.persisted) resume(); });
   motion.addEventListener("change", () => {
     if (state) set(state, warm, true);
   });

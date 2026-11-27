@@ -4,7 +4,6 @@ import { defineConfig } from "vite";
 // Runtime-selected scene and media paths stay stable in the production build.
 export default defineConfig({
   base: "./",
-  publicDir: false,
   plugins: [
     {
       name: "portfolio-media",

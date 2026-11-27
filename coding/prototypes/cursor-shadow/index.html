@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f3">
+  <title>Shadow cursors · Hiromu Otsubo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="shadow.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap mast-inner"><span class="mark" lang="en">H.O</span><a href="#comparison">比較レポート <span aria-hidden="true">↓</span></a></div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1 lang="en">Shadow cursors</h1>
+      <p id="instruction">影を選び、プレビューの上でマウスを動かしてください。</p>
+    </div>
+    <fieldset class="modes" id="modes">
+      <legend class="sr-only">カーソルエフェクト</legend>
+      <label><input type="radio" name="mode" value="trail" checked><span class="mode-card"><svg viewBox="0 0 56 30" aria-hidden="true"><path d="M2 23Q17 24 30 14T52 6Q43 5 30 12T2 23Z"/></svg><span><small>A</small> Trail</span></span></label>
+      <label><input type="radio" name="mode" value="follower"><span class="mode-card"><svg viewBox="0 0 56 30" aria-hidden="true"><path d="M12 21C15 10 28 5 43 8C40 19 27 24 12 21Z"/></svg><span><small>B</small> Follower</span></span></label>
+      <label><input type="radio" name="mode" value="elastic"><span class="mode-card"><svg viewBox="0 0 56 30" aria-hidden="true"><path d="M3 21Q15 19 30 11C48 0 54 18 39 20Q24 21 3 21Z"/></svg><span><small>C</small> Elastic Shadow</span></span></label>
+    </fieldset>
+    <div class="bench">
+      <section class="preview-column" aria-label="操作プレビュー">
+        <div class="preview-bar">
+          <span id="bg-label">背景</span>
+          <fieldset class="backgrounds" aria-labelledby="bg-label">
+            <label><input type="radio" name="bg" value="plain"><span>無地</span></label>
+            <label><input type="radio" name="bg" value="scene" checked><span>影絵</span></label>
+            <label><input type="radio" name="bg" value="text"><span>本文</span></label>
+          </fieldset>
+        </div>
+        <div id="stage" class="stage" data-bg="scene">
+          <img class="landscape" src="assets/landscape.webp" alt="" draggable="false">
+          <svg id="shadow" aria-hidden="true" focusable="false"><path id="mark" fill="#394738"></path></svg>
+          <article class="sample" lang="en" hidden>
+            <p class="chapter">01 / Introduction</p>
+            <h2>Hi, I’m Hiromu Otsubo.</h2>
+            <p>I live in Nagano, Japan, surrounded by mountains and nature.</p>
+            <a lang="ja" href="#comparison">比較レポートを読む <span aria-hidden="true">↓</span></a>
+          </article>
+        </div>
+        <p class="stage-caption"><span id="stage-note" role="status">影絵の上と、余白の上をなぞって比較できます。</span><a href="comparison.mp4">動きを動画で比較</a></p>
+      </section>
+      <section class="controls" aria-label="エフェクトの調整">
+        <div class="control-head"><h2 id="mode-title" lang="en">Trail</h2><button class="power" id="power" type="button" aria-label="エフェクト" aria-pressed="true"><i aria-hidden="true"></i><span>ON</span></button></div>
+        <p id="description"></p>
+        <div id="sliders"></div>
+        <button id="reset" class="reset" type="button">この案を初期値に戻す <span aria-hidden="true">↺</span></button>
+        <span class="sr-only" id="feedback" role="status"></span>
+      </section>
+    </div>
+    <section class="report" id="comparison" tabindex="-1" aria-labelledby="report-title">
+      <div class="report-heading"><h2 id="report-title">比較レポート</h2><a href="#modes">試し直す <span aria-hidden="true">↑</span></a></div>
+      <p><strong>Storyの森に合わせるなら、BのFollower。</strong> 木から離れた余白を横切ると、小さな葉が一枚ついてきます。読むために手を止めると、葉は追いついて消えます。01の森林の中だけで使うと、この形に意味が生まれます。</p>
+      <p class="method"><a href="comparison.mp4">同じ軌道で3案を比べる動画（MP4）</a>。録画ではマウスの位置を小さな矢印で示しています。</p>
+      <h3>操作して比べた評価</h3>
+      <p class="method">初期値での主観評価です。各10点で、高いほどStoryに向いています。</p>
+      <table class="score-table">
+        <thead><tr><th scope="col">比較項目</th><th scope="col">A · Trail</th><th scope="col">B · Follower</th><th scope="col">C · Elastic</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">影絵の世界観との相性</th><td>8</td><td>10</td><td>8</td></tr>
+          <tr><th scope="row">見た目の美しさ</th><td>8</td><td>9</td><td>9</td></tr>
+          <tr><th scope="row">マウス操作の気持ちよさ</th><td>8</td><td>9</td><td>9</td></tr>
+          <tr><th scope="row">独自性</th><td>7</td><td>8</td><td>9</td></tr>
+          <tr><th scope="row">本文への干渉の少なさ</th><td>7</td><td>9</td><td>9</td></tr>
+          <tr><th scope="row">パフォーマンス</th><td>8</td><td>9</td><td>9</td></tr>
+          <tr><th scope="row">実装の安定性</th><td>8</td><td>9</td><td>9</td></tr>
+        </tbody>
+      </table>
+      <div class="reviews">
+        <article><h3 lang="en">A · Trail</h3>
+          <p><strong>使いどころ</strong>　07の地面の線をなぞる場面。ゆっくり書くと短く、さっと払うと尾が長くなり、手の動きが一番よく伝わります。</p>
+          <p><strong>気になった点</strong>　横に文章を追うと、薄い下線にも見えます。導入するなら、描画範囲を地面の余白に限定するのが次の改善です。</p>
+          <p><strong>推奨値</strong>　線幅4.5px、寿命200ms、軌跡の長さは最大84px。素早く往復しても影の線が画面を横断しません。</p>
+        </article>
+        <article><h3 lang="en">B · Follower</h3>
+          <p><strong>使いどころ</strong>　01の森と山の余白。進行方向を反転すると、少し遅れて葉が折り返します。停止時に行き過ぎる揺れもありません。</p>
+          <p><strong>気になった点</strong>　暗い木に重なると輪郭が溶けます。本文やリンクの近くに常設すると、もうひとつのポインターにも見えます。森から本文へ移る境目で薄く消す余地があります。</p>
+          <p><strong>推奨値</strong>　追従の遅れ75ms、葉の長さ20px。無入力から340msで消えます。</p>
+        </article>
+        <article><h3 lang="en">C · Elastic Shadow</h3>
+          <p><strong>使いどころ</strong>　03で岩壁が開いた後の雪面。ゆっくり動かすと丸く、速く払うと尾だけが伸びます。小さな範囲で速度の違いが最も伝わります。</p>
+          <p><strong>気になった点</strong>　自然物の形としては抽象的で、小さな円を繰り返すと視線がカーソルに集まります。VR映像の再生中は休ませ、静止した場面で効かせるのが次の改善です。</p>
+          <p><strong>推奨値</strong>　最大伸長2.4倍、反応60ms。反転時はいったん丸みに戻ってから新しい向きに伸びます。</p>
+        </article>
+      </div>
+      <h3>描画と比較条件</h3>
+      <p class="method">全案とも強度80%、基本濃度32%で、最も濃い部分の実効不透明度は約26%です。同じ濃さから比較でき、案ごとの調整値は切り替えても保持されます。リセットは表示中の案にだけ適用されます。</p>
+      <p class="method">SVGのパス1本を使いました。葉や細い輪郭を画面密度に合わせて滑らかに出せて、軌跡の粒を何個も追加せずに済みます。描画はプレビュー内でマウスが動いた間と、影が消えるまで。タッチ操作と「視差効果を減らす」設定時は静止表示です。</p>
+      <p class="method" id="validation">1440×900のChromiumで、低速・高速の横移動、円、小さな往復、急反転、停止、画面外への移動、スクロール中の座標、本文リンクのクリックを確認しました。描画予約は最大1件、静止後は0件でした。WebKitでも描画と停止を確認しました。390×844のタッチ端末エミュレーションでは影が出ず、設定とリンクを操作でき、横方向のはみ出しはありませんでした。実機の性能差は評価に含めていません。</p>
+      <p class="method">ローカルで開くには、このフォルダの <code>index.html</code> をブラウザで開いてください。画像・書体・動画は同じフォルダ内にあり、開発サーバーは不要です。</p>
+    </section>
+  </main>
+</body>
+</html>

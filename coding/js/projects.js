@@ -1,19 +1,21 @@
 import { works } from "./content.js";
+import { setWorkLink } from "./work-links.js";
 import { media, phase } from "./scenes.js";
 import { pinSequence } from "./sequence.js";
 
 export function projectGallery(main, select, reduced) {
   main.innerHTML = `<article class="project" aria-label="Selected work">
-    <div class="project-copy"><h1></h1><p></p><div class="project-action"></div></div>
-    <img class="project-shot" width="1440" height="749" alt="">
+    <div class="project-copy"><h1></h1><p></p><a class="project-link">View Site</a></div>
+    <a class="project-shot"><img width="1440" height="749" alt=""></a>
     <div class="project-ground" aria-hidden="true"></div>
   </article>`;
   const stage = main.firstElementChild;
   const copy = stage.querySelector(".project-copy");
   const title = copy.querySelector("h1");
   const description = copy.querySelector("p");
-  const action = copy.querySelector(".project-action");
+  const link = copy.querySelector(".project-link");
   const shot = stage.querySelector(".project-shot");
+  const screenshot = shot.querySelector("img");
   const ground = stage.querySelector(".project-ground");
   const strips = works.map(({ id }) => {
     const img = new Image();
@@ -42,26 +44,10 @@ export function projectGallery(main, select, reduced) {
       select(i);
       title.textContent = String(i + 1).padStart(2, "0") + " / " + w.title;
       description.textContent = w.description;
-      shot.src = media(w.id + ".webp");
-      shot.alt = w.title + " homepage";
-      const link = document.createElement("a");
-      link.className = "project-link";
-      link.textContent = w.url ? "View Site" : "View full preview";
-      link.setAttribute(
-        "aria-label",
-        (w.url ? "Visit " : "Open full preview of ") +
-          w.title +
-          " in a new tab",
-      );
-      link.href = w.url || shot.src;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      action.replaceChildren(link);
-      if (!w.url) {
-        const status = document.createElement("small");
-        status.textContent = "Live site unavailable";
-        action.append(status);
-      }
+      screenshot.src = media(w.id + ".webp");
+      screenshot.alt = w.title + " homepage";
+      setWorkLink(link, w);
+      setWorkLink(shot, w);
       prepare(i + 1);
       prepare(i - 1);
     }

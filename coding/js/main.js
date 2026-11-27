@@ -1,8 +1,10 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { chapters, works, contact } from "./content.js";
+import { chapters, works, creationWorks, contact } from "./content.js";
+import { setWorkLink } from "./work-links.js";
 import { media, mountScene, storyStage, clamp } from "./scenes.js";
 import { createArt } from "./art.js";
+import { createCursorFollower } from "./cursor-follower.js";
 import { createPortrait } from "./portrait.js";
 import { createNarration } from "./voice.js";
 import { pinSequence } from "./sequence.js";
@@ -12,6 +14,7 @@ import "../assets/scene/art.css";
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 const main = document.querySelector("#main");
+const resetFollower = createCursorFollower();
 const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
@@ -63,6 +66,7 @@ function fillIndex(labels) {
 function markIndex(i) {
   // A resize may refresh the old pin before the media-query change is dispatched.
   if (mountedCompact !== compact.matches) return;
+  if (route === "story") document.body.dataset.chapter = number(i);
   indexList.querySelector("[aria-current]")?.removeAttribute("aria-current");
   indexList.children[i]?.setAttribute("aria-current", "true");
 }
@@ -97,7 +101,16 @@ function voiceLine(chapter, beat) {
   if (chapter === 6 && beat === 1) return "outro";
   return null;
 }
-function bodyText(text) {
+function bodyText(chapter, text) {
+  if (chapter.name !== "Creation") return text;
+  for (const work of creationWorks) {
+    if (!text.includes(work.title)) continue;
+    const anchor = document.createElement("a");
+    anchor.className = "inline-work";
+    anchor.textContent = work.title;
+    setWorkLink(anchor, work);
+    text = text.replace(work.title, anchor.outerHTML);
+  }
   return text.replace(
     "the Work section above",
     'the <a class="inline-work" href="#work">Work</a> section above',
@@ -118,7 +131,7 @@ function copy(i, paragraphs, titleTag = "h2", staged = false) {
     (staged ? '<div class="passages">' : "") +
     paragraphs
       .map((p, j) => {
-        const body = '<p class="body-copy">' + bodyText(p) + "</p>";
+        const body = '<p class="body-copy">' + bodyText(chapters[i], p) + "</p>";
         if (!staged) return body;
         const last = i === chapters.length - 1 && j === paragraphs.length - 1;
         return (
@@ -191,7 +204,7 @@ function story() {
       next.setAttribute("aria-disabled", String(step === total - 1));
       const line = voiceLine(i, beat);
       selectPortrait(
-        line === "creation" ? "works" : "story",
+        chapters[i].portraitByPassage?.[beat] ?? "story",
         i === 4 && beat === 1,
         line,
       );
@@ -275,6 +288,8 @@ function readingStory() {
   image.alt = "Portrait of Hiromu Otsubo";
   image.className = "reading-portrait";
   sections[0].prepend(image);
+  // In the continuous reading layout the two 06 passages share a still portrait.
+  sections[5].prepend(image.cloneNode());
   sections
     .at(-1)
     .insertAdjacentHTML(
@@ -326,6 +341,8 @@ function mount(next, scroll, focus = false) {
   route = next;
   renderedEntry = currentEntry;
   document.body.dataset.page = route;
+  delete document.body.dataset.chapter;
+  resetFollower(route !== "story" || !reading);
   document.title = route[0].toUpperCase() + route.slice(1) + " · Hiromu Otsubo";
   for (const a of document.querySelectorAll(".menu a")) {
     if (a.hash === "#" + route) a.setAttribute("aria-current", "page");

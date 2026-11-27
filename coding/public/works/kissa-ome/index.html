@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KISSA OME</title>
+    <link rel="icon" type="image/png" href="images/favicon-32.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Allura&display=swap">
+    <script src="js/script.js" defer></script>
+</head>
+<body id="top">
+    <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+        style="position: absolute;"
+        このSVGを、通常のページの並びから外したい
+    >
+        <defs>
+            <clipPath id="first-view-wave" clipPathUnits="objectBoundingBox">
+                <path d="
+                    M 0 0
+                    H 1
+                    V 0.95
+                    C 0.75 0.91, 0.55 1, 0.30 0.95
+                    C 0.16 0.90, 0.08 0.88, 0 0.94
+                    Z
+                "/>
+            </clipPath>
+            <clipPath id="place-wave" clipPathUnits="objectBoundingBox">
+                <path d="
+                    M 0 0.08
+                    C 0.35 0, 0.65 0, 1 0.06
+                    L 1 0.94
+                    C 0.65 0.88, 0.35 1, 0 0.96
+                    Z
+                "/>
+            </clipPath>
+        </defs>
+    </svg>
+
+    <!-- header -->
+    <header class="header" id="header">
+        <div class="header-logo">
+            <p>オムライス専門店の喫茶店</p>
+            <h1>KISSA OME</h1>
+        </div>
+        <nav class="header-nav">
+            <ul>
+                <li><a href="#first-view">Home</a></li>
+                <li><a href="#concept">Concept</a></li>
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#place">Place</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- first view -->
+        <div class="first-view" id="first-view">
+            <h2 class="first-view-title">KISSA OME</h2>
+            <div class="first-view-img">
+                <img 
+                    class="is-active"
+                    src="images/KISSA_OME/ファーストビュー1.png" 
+                    alt="オムライスの写真"
+                >
+                <img 
+                    src="images/KISSA_OME/ファーストビュー2.png" 
+                    alt="オムライスの写真"
+                    aria-hidden="true"
+                >
+                <img 
+                    src="images/KISSA_OME/ファーストビュー3.png" 
+                    alt="オムライスの写真"
+                    aria-hidden="true"
+                >
+            </div>
+            <img 
+                class="ketchapu" 
+                src="images/ketchapu.png"
+                alt="ケチャップのイラスト"
+            >
+            <span class="first-view-trigger" aria-hidden="true"></span>
+        </div>
+        
+        <!-- concept -->
+        <section class="concept" id="concept">
+            <div class="concept-left">
+                <h2 class="concept-title">Concept</h2>
+                <p class="concept-item">国産卵でつくる、<br>４つのオムライス</p>
+                <p class="concept-text">
+                    KISSA OMEは、国産卵にこだわった
+                    オムライス専門店。<br>
+                    ふんわり包む、<br>
+                    半熟でとろけさせる、<br>
+                    しっとり仕上げるなど、<br>
+                    同じ卵でも火加減や調理法で生まれるちがいを<br>
+                    ４つのスタイルでご用意しています。
+                </p>
+            </div>
+            <div class="concept-right">
+                <img src="images/KISSA_OME/chef.png" alt="オムライスの写真とシェフ">
+            </div>
+        </section>
+
+        <!-- menu -->
+        <section class="menu" id="menu">
+            <h2 class="menu-title">
+                ４つの仕上げで楽しむ、卵の表情
+            </h2>
+            <div class="menu-item">
+                <ul>
+                    <li>
+                        <img src="images/KISSA_OME/01_classic_ketchup 1.png" alt="オムライスの写真">
+                        <p class="menu-item-title">ふんわり包み</p>
+                    </li>
+                    <li>
+                        <img src="images/KISSA_OME/02_pakkan_ketchup 1.png" alt="オムライスの写真">
+                        <p class="menu-item-title">とろとろ半熟</p>
+                    </li>
+                    <li>
+                        <img src="images/KISSA_OME/03_fluffy_demiglace 1.png" alt="オムライスの写真">
+                        <p class="menu-item-title">しっとり</p>
+                    </li>
+                    <li>
+                        <img src="images/KISSA_OME/04_dress_demiglace 1.png" alt="オムライスの写真">
+                        <p class="menu-item-title">ふわふわ</p>
+                    </li>
+                </ul>
+            </div>
+            <p>
+                国産卵の味わいを「ケチャップ」または「デミグラス」からお選びいただけます
+            </p>
+            <button class="menu-button" type="button">
+                メニューの一覧
+            </button>
+        </section>
+
+        <dialog class="menu-dialog" aria-labelledby="menu-dialog-title">
+            <button
+                class="menu-close"
+                type="button"
+                aria-label="メニューを閉じる"
+                autofocus
+            >
+            ×
+            </button>
+
+            <h2 id="menu-dialog-title">メニュー一覧</h2>
+
+            <img
+                class="menu-preview"
+                src="images/KISSA_OME_Menu/01_pakkan_ketchup.jpg"
+                alt="ふんわり包み・ケチャップ"
+            >
+
+            <div class="menu-thumbnails">
+                <button type="button" aria-pressed="true">
+                    <img
+                        src="images/KISSA_OME_Menu/01_pakkan_ketchup.jpg"
+                        alt="ふんわり包み・ケチャップ"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/02_classic_ketchup 3.png"
+                        alt="とろとろ半熟・ケチャップ"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/03_fluffy_ketchup.jpg"
+                        alt="しっとり・ケチャップ"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/04_dress_ketchup.jpg"
+                        alt="ふわふわ・ケチャップ"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/05_pakkan_demiglace.jpg"
+                        alt="ふんわり包み・デミグラス"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/06_classic_demiglace.jpg"
+                        alt="とろとろ半熟・デミグラス"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/07_fluffy_demiglace.jpg"
+                        alt="しっとり・デミグラス"
+                    >
+                </button>
+
+                <button type="button" aria-pressed="false">
+                    <img
+                        src="images/KISSA_OME_Menu/08_dress_demiglace.jpg"
+                        alt="ふわふわ・デミグラス"
+                    >
+                </button>
+            </div>
+
+            <p class="menu-price">どれでも1,200円！！</p>
+        </dialog>
+
+        <!-- Place -->
+        <section class="place" id="place">
+            <div class="place-photo">
+                <img src="images/KISSA_OME/Place.png" 
+                alt="場所のイメージ図">
+            </div>
+            <div class="place-info">
+                <div class="place-item">
+                    <h2 class="place-title">Restaurant</h2>
+                    <p class="place-name">KISSA OME</p>
+                    <p class="place-shop">オムライス王国店</p>
+                    <div class="place-address">
+                        <img src="images/KISSA_OME_icon/Vector.svg" alt="場所のアイコン">
+                        <p>とろたま県 ふわとろ市 たまご町1-3-5</p>
+                    </div>
+                    <div class="place-time">
+                        <img src="images/KISSA_OME_icon/Group.svg" alt="時計のアイコン">
+                        <p>営業時間      11:00 ~ 18:00 (L.O. 17:30)</p>
+                    </div>
+                    <div class="place-day">
+                        <img src="images/KISSA_OME_icon/calender.svg" alt="カレンダーのアイコン">
+                        <p>定休日         月曜日</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- footer -->
+    <footer class="footer" id="footer">
+        <p>© 2024 KISSA OME All rights reserved.</p>
+        <a class="footer-top" href="#top">
+            <img src="images/KISSA_OME_icon/フッター.svg" 
+            alt="矢印のアイコン">
+        </a>
+    </footer>
+</body>
+</html>

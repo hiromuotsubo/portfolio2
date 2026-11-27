@@ -1,4 +1,6 @@
 import { createArt } from "./art.js";
+import { creationWorks } from "./content.js";
+import { setWorkLink } from "./work-links.js";
 
 export const media = (name) => "./assets/media/" + name;
 export const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -88,15 +90,13 @@ function researchFilm(slot, still) {
 function creationPair() {
   const pair = document.createElement("div");
   pair.className = "creation-pair";
-  for (const [id, name] of [
-    ["motpri", "MOTPRI"],
-    ["journey", "Journey"],
-  ]) {
-    const frame = document.createElement("figure");
+  for (const work of creationWorks) {
+    const frame = document.createElement("a");
     frame.className = "browser-frame";
+    setWorkLink(frame, work);
     const img = new Image();
-    img.src = media(id + ".webp");
-    img.alt = name + " website";
+    img.src = media(work.id + ".webp");
+    img.alt = work.title + " website";
     frame.append(img);
     pair.append(frame);
   }
@@ -218,6 +218,7 @@ export function storyStage(host, starts, lengths) {
       slot.style.opacity = opacity;
       slot.style.transform = `translateY(${offset}px)`;
       slot.setAttribute("aria-hidden", String(i !== index));
+      slot.inert = i !== index;
       scene.update(Math.min(lengths[i], Math.max(0, time - starts[i])));
     }
   }
