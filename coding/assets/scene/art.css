@@ -18,7 +18,7 @@
   object-fit: fill;
 }
 .story-art--cliffs {
-  aspect-ratio: 255 / 122;
+  aspect-ratio: var(--panorama-ratio);
 }
 .story-art > .story-art__cliff {
   inset: auto auto 0 0;
@@ -35,7 +35,9 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  /* The camera rises above the corridor and brings the summits close to the top. */
+  object-position: center top;
 }
 .vr-film {
   opacity: 0;

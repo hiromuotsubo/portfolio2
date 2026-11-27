@@ -450,19 +450,24 @@ figure {
 }
 .story-captions {
   flex: none;
-  margin-bottom: clamp(24px, 4.6svh, 52px);
+  margin-bottom: 16px;
 }
 .shared-stage {
+  /* Split the caption clearance so a panorama can use the upper part of the
+     visual area. Other illustrations keep their existing height and baseline. */
+  --stage-height: 46svh;
+  --art-inset: clamp(8px, calc(4.6svh - 16px), 36px);
   position: relative;
   inset: auto;
   margin-top: auto;
-  flex: 0 1 46svh;
+  flex: 0 1 calc(var(--stage-height) + var(--art-inset));
   min-height: 0;
   overflow: hidden;
 }
 .shared-stage .art-slot {
   position: absolute;
-  inset: 0;
+  inset: var(--art-inset) 0 0;
+  height: auto;
 }
 .art-slot {
   container-type: size;
@@ -492,18 +497,20 @@ figure {
 [data-kind="clock"] .scene-item {
   width: min(74%, 1110px, 294cqh);
 }
-/* Size the VR recording inside the shared Story stage, after the copy and
-   above the navigation. Only the artwork inside this box is scroll-driven. */
+[data-kind="cliffs"] {
+  --art-inset: 0px;
+  --panorama-ratio: 3.45;
+}
 [data-kind="cliffs"] .scene-wrap {
-  inset: 0 var(--gutter) min(5svh, 12cqh);
+  inset: 0 min(var(--gutter), 4.1vw) min(clamp(32px, 4.5svh, 48px), 16cqh);
   display: grid;
-  place-items: center;
+  place-content: end center;
   container-type: size;
 }
 [data-kind="cliffs"] .scene-item {
   position: relative;
   inset: auto;
-  width: min(100cqw, calc(100cqh * 255 / 122), 1020px);
+  width: min(1080px, 100cqw, calc(100cqh * var(--panorama-ratio)));
 }
 [data-kind="chair"] .scene-item {
   width: min(82%, 1260px, calc((100cqh - 3svh) * 3.9));
@@ -844,10 +851,11 @@ figure {
     height: 36%;
   }
   .shared-stage {
-    flex-basis: 40svh;
+    --stage-height: 40svh;
+    --art-inset: 6px;
   }
-  .story-captions {
-    margin-bottom: 22px;
+  [data-kind="cliffs"] {
+    --panorama-ratio: 2.4;
   }
   .story-stepper {
     display: flex;

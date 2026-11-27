@@ -75,7 +75,6 @@ function cliffs(element) {
     left.style.transform = `translateX(-${travel}%)`;
     right.style.transform = `translateX(${travel}%)`;
     screen.style.opacity = String(Math.min(1, p * 3.5));
-    screen.style.clipPath = `inset(0 ${(1 - p) * 29}%)`;
   };
 }
 
