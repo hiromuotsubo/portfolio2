@@ -366,7 +366,7 @@ function go(next, scroll) {
     change();
     return;
   }
-  // Only the named copy and illustration regions participate. Header and frame stay live.
+  // The header updates immediately while the full-page snapshots share one wipe.
   const active = document.startViewTransition(change);
   transition = active;
   active.finished.then(() => {

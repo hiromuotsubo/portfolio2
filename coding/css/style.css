@@ -689,7 +689,6 @@ figure {
   width: 94%;
   height: 23%;
   pointer-events: none;
-  view-transition-name: terrain;
 }
 .project-ground img {
   position: absolute;
@@ -699,22 +698,29 @@ figure {
   object-fit: contain;
   object-position: center bottom;
 }
-:root {
-  view-transition-name: none;
+/* Keep both pages at viewport size. Only the incoming page's mask moves. */
+::view-transition {
+  pointer-events: none;
 }
-.story-captions,
-.project-copy,
-.contact .copy {
-  view-transition-name: caption;
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-.shared-stage,
-.contact .stage-art {
-  view-transition-name: terrain;
+::view-transition-new(root) {
+  /* The fixed header is visible immediately, above the moving edge. */
+  mask-image: linear-gradient(black, black), linear-gradient(90deg, black 47%, transparent 53%);
+  mask-size: 100% calc(var(--bar) + 1px), 220% 100%;
+  mask-repeat: no-repeat;
+  animation: reveal-page 380ms cubic-bezier(.4, 0, .25, 1) both;
 }
-::view-transition-group(terrain),
-::view-transition-group(caption) {
-  animation-duration: 0.26s;
-  animation-timing-function: ease-out;
+@keyframes reveal-page {
+  from { mask-position: 0 0, 100% 0; }
+  to { mask-position: 0 0, 0% 0; }
+}
+:root:active-view-transition .portrait {
+  transition: none;
 }
 .contact .copy {
   width: calc(100% - var(--gutter) - var(--edge) - var(--frame) - 4vw);
