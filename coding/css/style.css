@@ -640,8 +640,19 @@ figure {
 }
 .project-link::after,
 .contact-links a::after {
-  content: "↗" / "";
-  font-weight: 400;
+  content: "";
+  flex: none;
+  align-self: center;
+  width: var(--link-arrow-width, 1.25em);
+  aspect-ratio: 710 / 508;
+  background: url("../assets/images/shadow-leaf-arrow.svg") center / contain no-repeat;
+  pointer-events: none;
+  transition: transform 300ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.project-link, .contact-links a):is(:hover, :focus-visible)::after {
+    transform: translate(3px, -3px);
+  }
 }
 .project-link:hover {
   color: var(--soft);
@@ -691,6 +702,7 @@ figure {
   width: calc(100% - var(--gutter) - var(--edge) - var(--frame) - 4vw);
 }
 .contact-links {
+  --link-arrow-width: clamp(32px, 2.5vw, 40px);
   position: relative;
   z-index: 2;
   display: grid;
@@ -988,7 +1000,6 @@ figure {
   }
   .contact-links a::after {
     grid-area: 1 / 2 / 3;
-    align-self: center;
   }
   .contact-links .link-detail {
     font-size: 15px;
