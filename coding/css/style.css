@@ -241,10 +241,14 @@ summary::-webkit-details-marker {
   height: 100%;
   object-fit: cover;
 }
-.portrait-front,
 .portrait-film {
   opacity: 0;
   transition: opacity 0.15s linear;
+  mask-image: radial-gradient(
+    ellipse 16% 9% at 44% 34%,
+    #000 48%,
+    transparent 100%
+  );
 }
 .portrait-guide {
   opacity: 0;
@@ -254,22 +258,7 @@ summary::-webkit-details-marker {
   opacity: 1;
   transition: opacity 0.2s ease-out;
 }
-.portrait-film[data-detail="eyes"] {
-  mask-image: radial-gradient(
-    ellipse 16% 9% at 44% 34%,
-    #000 48%,
-    transparent 100%
-  );
-}
-.portrait-film {
-  mask-image: radial-gradient(
-    ellipse 25% 35% at 49% 37%,
-    #000 65%,
-    transparent 100%
-  );
-}
-.portrait-film.show,
-.portrait-front.show {
+.portrait-film.show {
   opacity: 1;
 }
 .portrait-mouth {

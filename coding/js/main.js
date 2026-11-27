@@ -191,7 +191,7 @@ function story() {
       next.setAttribute("aria-disabled", String(step === total - 1));
       const line = voiceLine(i, beat);
       selectPortrait(
-        line === "outro" ? "farewell" : line === "creation" ? "works" : "story",
+        line === "creation" ? "works" : "story",
         i === 4 && beat === 1,
         line,
       );

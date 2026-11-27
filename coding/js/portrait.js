@@ -102,10 +102,8 @@ export function createPortrait(onWorkCue = () => {}) {
   const frame = document.querySelector(".portrait");
   const film = frame.querySelector(".portrait-film");
   const context = film.getContext("2d", { alpha: false });
-  const front = frame.querySelector(".portrait-front");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   frame.querySelector(".portrait-base").src = media("portrait-story.webp");
-  front.src = media("portrait-front.webp");
   let state,
     guide,
     prepared,
@@ -117,10 +115,9 @@ export function createPortrait(onWorkCue = () => {}) {
     clearTimeout(blinkTimer);
     const resting = state === "story" || (state === "works" && !guide);
     if (resting && context && !motion.matches && !document.hidden)
-      blinkTimer = setTimeout(() => playNormal(true), delay);
+      blinkTimer = setTimeout(playBlink, delay);
   }
-  function playNormal(blink) {
-    film.dataset.detail = blink ? "eyes" : "face";
+  function playBlink() {
     playing = playClip(
       decoder("portrait-smile.mp4"),
       (video) => {
@@ -130,10 +127,9 @@ export function createPortrait(onWorkCue = () => {}) {
       (ok) => {
         playing = null;
         film.classList.remove("show");
-        if (!blink) front.classList.add("show");
-        else if (ok) scheduleBlink();
+        if (ok) scheduleBlink();
       },
-      blink ? blinkEnd : Infinity,
+      blinkEnd,
     );
   }
 
@@ -206,7 +202,6 @@ export function createPortrait(onWorkCue = () => {}) {
     playing = null;
     retireGuide();
     film.classList.remove("show");
-    front.classList.remove("show");
     onWorkCue(false);
     frame.dataset.mode = next;
     frame.hidden = false;
@@ -217,9 +212,6 @@ export function createPortrait(onWorkCue = () => {}) {
       else playGuide();
     } else if (next === "story") {
       scheduleBlink(previous === "works" ? 900 : undefined);
-    } else if (next === "farewell") {
-      if (context && !motion.matches) playNormal(false);
-      else front.classList.add("show");
     }
   }
   document.addEventListener("visibilitychange", () => {

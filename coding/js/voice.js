@@ -157,9 +157,9 @@ export function createNarration(setPortrait) {
     }
     task.stopMeter?.();
   }
-  function settle(completed = false) {
+  function settle() {
     cancel();
-    setPortrait(completed && mode === "farewell" ? "story" : mode, warm);
+    setPortrait(mode, warm);
     updateUI();
   }
   function failed(task) {
@@ -207,11 +207,9 @@ export function createNarration(setPortrait) {
     try {
       const unlock = getContext(gesture); // resume synchronously from the button
       const animate = !slot && !motion.matches;
-      const fades = [
-        ...document.querySelectorAll(
-          '.portrait-guide, .portrait-front, .portrait-film[data-detail="face"]',
-        ),
-      ].flatMap((el) => el.getAnimations().map((a) => a.finished));
+      const fades = [...document.querySelectorAll(".portrait-guide")].flatMap(
+        (el) => el.getAnimations().map((a) => a.finished),
+      );
       const [, buffer, ready] = await Promise.all([
         unlock,
         bufferFor(key, signal),
@@ -226,7 +224,7 @@ export function createNarration(setPortrait) {
       source.connect(analyser);
       analyser.connect(context.destination);
       source.onended = () => {
-        if (run === task) settle(true);
+        if (run === task) settle();
       };
       task.source = source;
       task.analyser = analyser;

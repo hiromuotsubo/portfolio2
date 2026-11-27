@@ -101,12 +101,16 @@ const rigs = {
     back: {
       hip: [214, 329],
       knee: [173, 413],
+      waist: [[187, 310], [187, 330], [242, 335], [239, 313]],
+      kneeEdge: [[152.6, 396], [193.4, 430]],
       heel: [68, 502],
       toe: [145, 540],
     },
     front: {
       hip: [227, 329],
-      knee: [266, 415],
+      knee: [277, 415],
+      waist: [[199, 311], [199, 334], [268, 333], [263, 316]],
+      kneeEdge: [[252.7, 426.2], [301.3, 403.8]],
       heel: [304, 539],
       toe: [389, 517],
     },
@@ -143,13 +147,27 @@ function createTraveler(sheet, name) {
   const person = svgElement("g", {}, sheet);
   const rig = rigs[name];
   const legs = ["back", "front"].map((side) => {
+    const leg = rig[side];
+    const thigh = leg.waist
+      ? svgElement("path", { fill: side === "back" ? "#333a2d" : "#353c2e" }, person)
+      : null;
     const joint = svgElement("g", {}, person);
-    sprite(joint, name + "-" + side + "-thigh");
-    const lower = sprite(joint, name + "-" + side + "-calf");
-    return { joint, lower, ...rig[side] };
+    if (!thigh) sprite(joint, name + "-" + side + "-thigh");
+    const lower = thigh
+      ? svgElement("use", { href: sceneDir + "walker-legs.svg#" + side + "-calf" }, joint)
+      : sprite(joint, name + "-" + side + "-calf");
+    return { joint, lower, thigh, ...leg };
   });
   const nearArm = name === "recap" ? sprite(person, "recap-near-arm") : null;
-  sprite(person, name + "-body");
+  const body = sprite(person, name + "-body");
+  if (name === "walker") {
+    // The old torso cutout also contains a sliver of the original trousers.
+    // Trim below the knitted hem, preserving both hands and the full pencil.
+    body.setAttribute(
+      "clip-path",
+      "path('M0 0H540V590H280V323Q242 311 180 310V590H0Z')",
+    );
+  }
   const arm = sprite(person, name + "-arm");
   const rotation = (angle, pivot) => `rotate(${angle} ${pivot.join(" ")})`;
 
@@ -159,7 +177,7 @@ function createTraveler(sheet, name) {
     const hipAngles = [-25 + 21 * swing, 23 - 21 * swing];
     const kneeAngles = [17 * Math.max(0, lift), 17 * Math.max(0, -lift)];
     let sole = -Infinity;
-    legs.forEach(({ joint, lower, hip, knee, heel, toe }, i) => {
+    legs.forEach(({ joint, lower, thigh, waist, kneeEdge, hip, knee, heel, toe }, i) => {
       for (const point of [heel, toe]) {
         const foot = rotate(
           rotate(point, knee, kneeAngles[i]),
@@ -171,6 +189,17 @@ function createTraveler(sheet, name) {
       if (apply) {
         joint.setAttribute("transform", rotation(hipAngles[i], hip));
         lower.setAttribute("transform", rotation(kneeAngles[i], knee));
+        if (thigh) {
+          // Keep the trousers attached to the sweater while their knees swing.
+          const [left, right] = kneeEdge.map((point) =>
+            rotate(point, hip, hipAngles[i]),
+          );
+          const [seamLeft, hipLeft, hipRight, seamRight] = waist;
+          thigh.setAttribute(
+            "d",
+            `M${seamLeft} Q${hipLeft} ${left} L${right} Q${hipRight} ${seamRight} Z`,
+          );
+        }
       }
     });
     if (apply) {
