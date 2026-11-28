@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山の影絵から写真へ · Introduction</title>
+<style>
+@font-face{font-family:Cormorant;src:url("../../assets/media/cormorant-garamond.woff2")}
+@font-face{font-family:DM;src:url("../../assets/media/dm-sans.woff2")}
+*{box-sizing:border-box}
+:root{color:#282c26;background:#f7f7f3;font:16px DM,system-ui,sans-serif}
+body{max-width:1140px;margin:auto;padding:clamp(22px,4vw,54px)}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5d8ce;padding-bottom:15px;color:#535d4d}
+header strong{font:700 30px Cormorant,Georgia,serif;color:#282c26}
+article{display:grid;grid-template-columns:1fr min(18%,156px);gap:24px;align-items:start;margin:clamp(22px,5vh,54px) 0 18px}
+h1{font:600 clamp(32px,4.6vw,66px)/1 Cormorant,Georgia,serif;margin:0 0 16px}
+p{font-size:clamp(16px,1.9vw,24px);line-height:1.35;max-width:32em;margin:0}
+.captions{display:grid}.captions p{grid-area:1/1}.captions [aria-hidden=true]{visibility:hidden}
+article img{width:100%}
+svg{display:block;width:100%;height:auto;background:#f7f7f3;overflow:hidden}
+footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid #d5d8ce;padding-top:15px}
+button{background:transparent;color:inherit;border:1px solid #8e9889;border-radius:4px;padding:8px 14px;min-height:44px;font:inherit;cursor:pointer}
+input{flex:1;min-width:100px;accent-color:#43523f;height:44px;margin:0}
+button:focus-visible,input:focus-visible{outline:2px solid #516849;outline-offset:3px}
+@media(max-width:600px){article{gap:12px}footer{gap:8px}label{position:absolute;clip-path:inset(50%)}}
+</style>
+<header><strong>H.O</strong><span lang="en">01 / Introduction</span></header>
+<article lang="en"><div><h1>Hi, I’m Hiromu Otsubo.</h1><div class="captions"><p id="before">I enjoy taking photographs of the landscapes and little moments I discover around me.</p><p id="after" aria-hidden="true">Here are some of the photographs I’ve taken around Nagano.</p></div></div><img src="../../assets/media/portrait-story.webp" alt="金色の額縁の肖像画"></article>
+<svg viewBox="0 0 1000 360" role="img" aria-label="影絵と写真の山頂が重なり、長野で撮った3枚の写真が並ぶ">
+  <image id="ridge" href="../../assets/scene/landscape.webp" x="0" y="27" width="1000" height="333"/>
+  <image id="photo" href="../../assets/media/nagano-1.webp" x="2" y="-86" width="1000" height="663" opacity="0"/>
+  <g id="companions" opacity="0">
+    <image href="../../assets/media/nagano-2.webp" x="348" y="124" width="304" height="202" preserveAspectRatio="xMidYMid slice"/>
+    <image href="../../assets/media/nagano-3.webp" x="676" y="124" width="304" height="202" preserveAspectRatio="xMidYMid slice"/>
+  </g>
+</svg>
+<footer><button id="play" type="button">再生</button><button id="overlap" type="button">重なりを見る</button><label for="progress">進み具合</label><input id="progress" type="range" min="0" max="1000" value="0"></footer>
+<script>
+const byId = id => document.getElementById(id);
+const photo = byId('photo'), slider = byId('progress'), play = byId('play');
+const duration = 3600;
+let frame = 0, position = 0;
+function phase(t, start, end) {
+  const x = Math.min(1, Math.max(0, (t-start)/(end-start)));
+  return x*x*(3-2*x);
+}
+function draw(t) {
+  position = t;
+  // Both summits sit at (475, 194) until the photograph has fully appeared.
+  const firstHalf = phase(t, .08, .32), secondHalf = phase(t, .42, .60);
+  const dissolve = (firstHalf + secondHalf)/2, settle = phase(t, .62, .98);
+  byId('ridge').setAttribute('opacity', 1-secondHalf);
+  photo.setAttribute('opacity', dissolve);
+  photo.setAttribute('x', 2 + 18*settle);
+  photo.setAttribute('y', -86 + 210*settle);
+  photo.setAttribute('width', 1000 - 696*settle);
+  photo.setAttribute('height', 663*(1-.696*settle));
+  byId('companions').setAttribute('opacity', phase(t, .82, 1));
+  byId('before').setAttribute('aria-hidden', String(t >= .32));
+  byId('after').setAttribute('aria-hidden', String(t < .32));
+  slider.value = Math.round(t*1000);
+  play.textContent = frame ? '一時停止' : t >= 1 ? 'もう一度' : '再生';
+}
+function stop() { cancelAnimationFrame(frame); frame = 0; draw(position); }
+play.onclick = () => {
+  if (frame) { stop(); return; }
+  const start = performance.now() - (position < 1 ? position : 0)*duration;
+  function tick(now) {
+    const t = Math.min(1,(now-start)/duration);
+    frame = t < 1 ? requestAnimationFrame(tick) : 0;
+    draw(t);
+  }
+  frame = requestAnimationFrame(tick);
+};
+slider.oninput = () => { const t = slider.value/1000; stop(); draw(t); };
+byId('overlap').onclick = () => { stop(); draw(.37); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+</script>
+</html>
