@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/home", "destination": "/#story", "permanent": false },
+    { "source": "/about", "destination": "/#story", "permanent": false },
+    { "source": "/works", "destination": "/#work", "permanent": false },
+    { "source": "/contact", "destination": "/#contact", "permanent": false },
+    { "source": "/works/journey", "destination": "https://www.hiromuotsubo.com/", "permanent": false },
+    { "source": "/journey.html", "destination": "https://www.hiromuotsubo.com/", "permanent": false },
+    { "source": "/works/motpri", "destination": "https://motpri.vercel.app/en", "permanent": false },
+    { "source": "/motpri.html", "destination": "https://motpri.vercel.app/en", "permanent": false },
+    { "source": "/works/re-day", "destination": "/apps/re-day/index.html", "permanent": false },
+    { "source": "/re-day.html", "destination": "/apps/re-day/index.html", "permanent": false },
+    { "source": "/apps/re-day", "destination": "/apps/re-day/index.html", "permanent": false }
+  ]
+}

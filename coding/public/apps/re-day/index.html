@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#292927">
+    <meta name="description" content="毎日届く2枚の写真と、自分のブラウザに保存するチェキのアルバム。">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <title>re:day｜思い出のアルバム</title>
+    <script type="module" crossorigin src="./assets/index-jdezkhU1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Do9pXPu-.css">
+  </head>
+  <body id="top">
+    <a class="skip" href="#album">思い出の一覧へ</a>
+    <header class="header">
+      <div class="header-inner wrap">
+        <a class="brand" href="#top" aria-label="re:day ホーム">re:day</a>
+        <nav aria-label="メインメニュー">
+          <a href="#album" class="nav-link album-link" aria-label="すべての思い出"><svg class="icon"><use href="./icons.svg#stack"/></svg><span>すべての思い出</span></a>
+          <button id="guide" class="nav-link help-link">使い方</button>
+          <button id="settings" class="nav-icon" aria-label="設定" title="設定"><svg class="icon"><use href="./icons.svg#settings"/></svg></button>
+          <button id="add" class="nav-add"><svg class="icon"><use href="./icons.svg#plus"/></svg>写真を追加</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero wrap" aria-labelledby="daily-title">
+        <div class="intro">
+          <div class="today-date"><svg class="icon"><use href="./icons.svg#calendar"/></svg><time id="today-date"></time></div>
+          <h1 id="daily-title">今日の2枚</h1>
+          <p class="intro-copy">今日、あなたに届いた<br>2枚の思い出。</p>
+          <p class="note">日付が変わると、新しい2枚に出会えます。</p>
+        </div>
+        <div id="daily" class="daily" aria-label="今日の思い出"><p class="note">写真を読み込んでいます…</p></div>
+      </section>
+      <section id="album" class="album wrap" aria-labelledby="album-title">
+        <div class="section-head">
+          <div class="section-title"><h2 id="album-title">すべての思い出</h2><span id="count" role="status"></span></div>
+          <div class="mode-switch" role="group" aria-label="表示方法">
+            <button data-mode="float" aria-pressed="true"><svg class="icon"><use href="./icons.svg#stack"/></svg>眺める</button>
+            <button data-mode="gallery" aria-pressed="false"><svg class="icon"><use href="./icons.svg#grid"/></svg>一覧</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="select-field"><span>写真の種類</span><select id="source"><option value="all">すべて</option><option value="personal">自分の写真</option><option value="sample">サンプル</option></select></label>
+          <label class="select-field"><span>タグ</span><select id="tag"><option value="">すべて</option></select></label>
+          <label class="select-field"><span>並び順</span><select id="sort"><option value="random">ランダム</option><option value="new">新しい日付順</option><option value="old">古い日付順</option></select></label>
+          <button id="shuffle" class="text-action"><svg class="icon"><use href="./icons.svg#shuffle"/></svg>再シャッフル</button>
+        </div>
+        <noscript><p class="note">サンプル写真を表示しています。自分の写真を開くにはJavaScriptを有効にしてください。</p></noscript>
+        <div id="collection" class="collection gallery" aria-label="思い出の写真"><div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-01.webp" alt="緑に囲まれた岩壁から落ちる滝"></span><span class="print-date">2024.06.25</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-02.webp" alt="岩場の波しぶきにかかる虹"></span><span class="print-date">2024.07.23</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-03.webp" alt="岩の多い海岸に寄せる白い波"></span><span class="print-date">2024.07.23</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-04.webp" alt="黄緑の木々と青い水面"></span><span class="print-date">2025.11.03</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-05.webp" alt="色づいた木々の間を流れる滝"></span><span class="print-date">2025.11.07</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-06.webp" alt="木漏れ日に照らされた赤い紅葉"></span><span class="print-date">2025.11.07</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-07.webp" alt="淡い色の桜の花"></span><span class="print-date">2026.04.05</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-08.webp" alt="湯けむりの中を流れる白い湯"></span><span class="print-date">2026.06.13</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-09.webp" alt="雲の下に広がる緑の丘"></span><span class="print-date">2026.08.30</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-10.webp" alt="水面に映り込む鮮やかな緑"></span><span class="print-date">2019.08.10</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-11.webp" alt="薄い霧に包まれた桟橋と山"></span><span class="print-date">2019.09.16</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-12.webp" alt="山並みの下を流れる青い川"></span><span class="print-date">2019.09.16</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-13.webp" alt="青空の下の海岸と防波堤"></span><span class="print-date">2026.09.21</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-14.webp" alt="広場に立つ大きな木"></span><span class="print-date">2025.09.26</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-16.webp" alt="ライトアップされた建物を見上げた風景"></span><span class="print-date">2023.12.02</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-17.webp" alt="SHIMANAMIの文字と橋"></span><span class="print-date">2024.11.23</span></div>
+<div class="print"><span class="print-image"><img loading="lazy" src="./sample/favorite-18.webp" alt="岩と木々の向こうに見える山並み"></span><span class="print-date">2025.09.21</span></div></div>
+        <div id="empty" class="empty" hidden><svg class="icon"><use href="./icons.svg#photo"/></svg><p></p><button class="secondary"></button></div>
+      </section>
+    </main>
+    <footer class="wrap footer"><a class="brand" href="#top">re:day</a><button id="footer-settings">設定・データ管理</button><a href="#top" aria-label="ページの先頭へ"><svg class="icon"><use href="./icons.svg#up"/></svg></a></footer>
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <div class="dialog-bar"><h2 id="dialog-title" tabindex="-1"></h2><button class="close" aria-label="閉じる"><svg class="icon"><use href="./icons.svg#close"/></svg></button></div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="notice" class="notice" role="status"></div>
+  </body>
+</html>
