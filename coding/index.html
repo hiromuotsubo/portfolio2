@@ -82,17 +82,24 @@
     </header>
     <div
       class="portrait"
-      role="img"
-      aria-label="Oil portrait of Hiromu Otsubo in a gold frame"
+      role="group"
+      aria-label="Portrait of Hiromu Otsubo"
       hidden
     >
-      <img class="portrait-base" alt="" width="618" height="564" />
+      <img class="portrait-base" alt="Oil portrait of Hiromu Otsubo in a gold frame" width="618" height="564" />
       <canvas
         class="portrait-film"
         width="618"
         height="564"
         aria-hidden="true"
       ></canvas>
+      <span class="portrait-reflection" aria-hidden="true"></span>
+      <button class="portrait-replay" type="button" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10a8 8 0 1 1 1.2 7M4 4v6h6"/>
+        </svg>
+        Replay
+      </button>
     </div>
     <div class="voice-panel" role="group" aria-label="Portrait voice" hidden>
       <div class="voice-controls">

@@ -25,10 +25,12 @@ const compact = matchMedia(
   "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 700px) and (max-height: 620px), (max-width: 360px) and (max-height: 680px)",
 );
 const number = (n) => String(n + 1).padStart(2, "0");
-const startTimes = chapters.map((_, i) =>
-  chapters.slice(0, i).reduce((n, c) => n + c.paragraphs.length, 0),
+// The last Introduction caption spans three independently navigable photographs.
+const chapterLengths = chapters.map((c, i) => c.paragraphs.length + (i === 0 ? 2 : 0));
+const startTimes = chapterLengths.map((_, i) =>
+  chapterLengths.slice(0, i).reduce((sum, length) => sum + length, 0),
 );
-const total = startTimes.at(-1) + chapters.at(-1).paragraphs.length;
+const total = startTimes.at(-1) + chapterLengths.at(-1);
 const routes = ["story", "work", "contact"];
 const currentRoute = () =>
   routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : "story";
@@ -101,7 +103,9 @@ function voiceLine(chapter, beat) {
   if (chapter === 6 && beat === 1) return "outro";
   return null;
 }
-function bodyText(chapter, text) {
+function bodyText(chapter, text, gesture) {
+  const keyword = { departure: "living portraits", clouds: "small interactions" }[gesture];
+  if (keyword) return text.replace(keyword, `<span data-portrait-look="${gesture}">${keyword}</span>`);
   if (chapter.name !== "Creation") return text;
   for (const work of creationWorks) {
     if (!text.includes(work.title)) continue;
@@ -131,7 +135,7 @@ function copy(i, paragraphs, titleTag = "h2", staged = false) {
     (staged ? '<div class="passages">' : "") +
     paragraphs
       .map((p, j) => {
-        const body = '<p class="body-copy">' + bodyText(chapters[i], p) + "</p>";
+        const body = '<p class="body-copy">' + bodyText(chapters[i], p, staged && chapters[i].portraitByPassage?.[j]) + "</p>";
         if (!staged) return body;
         const last = i === chapters.length - 1 && j === paragraphs.length - 1;
         return (
@@ -174,7 +178,7 @@ function story() {
   const stage = storyStage(
       viewport.querySelector(".shared-stage"),
       startTimes,
-      chapters.map((c) => c.paragraphs.length),
+      chapterLengths,
     ),
     hint = viewport.querySelector(".scroll-hint");
   const stepper = viewport.querySelector(".story-stepper");
@@ -203,17 +207,20 @@ function story() {
       panels[i].inert = false;
       markIndex(i);
     }
-    const passage = passages[i][beat];
+    const passage = passages[i][Math.min(beat, passages[i].length - 1)];
+    const nextStep = startTimes[i] + beat;
+    if (nextStep !== step || !activePassage) {
+      step = nextStep;
+      count.textContent = number(step);
+      hint.hidden = step === total - 1;
+      previous.setAttribute("aria-disabled", String(step === 0));
+      next.setAttribute("aria-disabled", String(step === total - 1));
+    }
     if (passage !== activePassage) {
       if (activePassage) activePassage.inert = true;
       activePassage = passage;
       passage.inert = false;
-      step = startTimes[i] + beat;
       placePortrait();
-      hint.hidden = step === total - 1;
-      count.textContent = number(step);
-      previous.setAttribute("aria-disabled", String(step === 0));
-      next.setAttribute("aria-disabled", String(step === total - 1));
       const line = voiceLine(i, beat);
       selectPortrait(
         chapters[i].portraitByPassage?.[beat] ?? "story",
@@ -224,45 +231,17 @@ function story() {
     stage.update(i, time);
   }
   const sequence = pinSequence(viewport, "story", total, 0.86, render);
-  let ridgeTransition;
-  function cancelRidge() {
-    ridgeTransition?.kill();
-  }
-  function showRidge() {
-    const cursor = { time: sequence.time };
-    const events = new AbortController();
-    const release = () => {
-      events.abort();
-      ridgeTransition = null;
-    };
-    for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "resize", "pagehide"]) {
-      window.addEventListener(event, cancelRidge, { passive: true, signal: events.signal });
-    }
-    ridgeTransition = gsap.timeline({
-      onUpdate: () => sequence.seek(cursor.time, "instant"),
-      onComplete: release,
-      onInterrupt: release,
-    });
-    // 2.18 sits on the shared-summit plateau of the existing scroll animation.
-    ridgeTransition.to(cursor, { time: 2.18, duration: 0.32, ease: "sine.inOut" })
-      .to(cursor, { time: 2.78, duration: 0.42, ease: "sine.inOut" }, ">+0.25");
-  }
   previous.onclick = () => {
-    cancelRidge();
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };
   next.onclick = () => {
-    cancelRidge();
-    if (step === 1 && phoneLayout.matches) showRidge();
-    else if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
+    if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
   };
   return {
     jump(i) {
-      cancelRidge();
       sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
-      cancelRidge();
       phoneLayout.removeEventListener("change", placePortrait);
       if (viewport.contains(portrait)) main.before(portrait);
       stage.destroy();
@@ -295,7 +274,7 @@ function readingStory() {
   const scenes = sections.map((section, i) => {
     observer.observe(section);
     const scene = mountScene(section.querySelector(".art-slot"), i, true);
-    scene.update([2.8, 1.8, 2.8, 2.8, 1.8, 0.72, 1.8][i]);
+    scene.update([chapterLengths[0], 1.8, 2.8, 2.8, 1.8, 0.72, 1.8][i]);
     return scene;
   });
   // In the continuous reading layout, keep the controls beside their sentence.

@@ -1,13 +1,14 @@
+import { createPortraitLook } from "./portrait-look.js";
 import { media } from "./scenes.js";
 
 // Coordinates of the supplied painting's inner lip on the 618 × 564 master.
 const aperture = [40, 38, 538, 482];
 const gestures = {
-  works: { file: "portrait-guide.mp4", cueAt: 72 / 24 },
-  departure: { file: "portrait-departure.mp4" },
-  clouds: { file: "portrait-clouds.mp4" },
+  works: { file: "portrait-guide.mp4", cueAt: 72 / 24, label: "Replay the portrait pointing to Work" },
+  departure: { file: "portrait-departure.mp4", motionAt: 15 / 24, label: "Replay the portrait stepping out of the frame" },
+  clouds: { file: "portrait-clouds.mp4", motionAt: 10 / 24, label: "Replay the portrait moving the clouds" },
 };
-const passageDelay = 600;
+
 const blinkEnd = 34 / 24;
 
 function decoder(file) {
@@ -106,10 +107,12 @@ function playClip(video, paint, finish, endAt = Infinity) {
 export function createPortrait(onWorkCue = () => {}) {
   const frame = document.querySelector(".portrait");
   const film = frame.querySelector(".portrait-film");
+  const replay = frame.querySelector(".portrait-replay");
+  const reflection = frame.querySelector(".portrait-reflection");
   const context = film.getContext("2d", { alpha: false });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   frame.querySelector(".portrait-base").src = media("portrait-story.webp");
-  let state, overlay, prepared, playing, timer;
+  let state, overlay, prepared, playing, timer, light, look;
   let warm = false;
 
   function prepare(clip) {
@@ -150,6 +153,17 @@ export function createPortrait(onWorkCue = () => {}) {
     );
   }
 
+  function clearLook() {
+    look?.destroy();
+    look = null;
+  }
+  function shine(strength) {
+    light = reflection.animate([
+      { opacity: 0, backgroundPosition: "100% 0" },
+      { opacity: strength, offset: 0.45 },
+      { opacity: 0, backgroundPosition: "0% 0" },
+    ], { duration: 560, easing: "ease-in-out" });
+  }
   function playGesture() {
     const { clip, video } = prepared;
     prepared = null;
@@ -162,7 +176,9 @@ export function createPortrait(onWorkCue = () => {}) {
     const ctx = canvas.getContext("2d");
     const pointsToWork = clip === gestures.works;
     if (!ctx) {
+      clearLook();
       release(video);
+      replay.removeAttribute("aria-disabled");
       if (pointsToWork) onWorkCue(true);
       scheduleBlink();
       return;
@@ -176,6 +192,11 @@ export function createPortrait(onWorkCue = () => {}) {
       (source, time) => {
         ctx.drawImage(source, ...aperture);
         canvas.classList.add("show");
+        if (look && !cued && time >= clip.motionAt) {
+          cued = true;
+          look.dismiss(clearLook);
+          shine(0.14);
+        }
         if (pointsToWork && !cued && time >= clip.cueAt) {
           cued = true;
           onWorkCue(true);
@@ -183,8 +204,11 @@ export function createPortrait(onWorkCue = () => {}) {
       },
       (ok) => {
         playing = null;
+        clearLook();
         if (!pointsToWork || !ok) retireOverlay();
         if (pointsToWork && !cued) onWorkCue(true);
+        if (ok) replay.hidden = false;
+        replay.removeAttribute("aria-disabled");
         scheduleBlink();
       },
     );
@@ -194,17 +218,25 @@ export function createPortrait(onWorkCue = () => {}) {
     clearTimeout(timer);
     if (motion.matches || document.hidden || state === "hidden") return;
     if (prepared && prepared.clip === gestures[state]) {
-      if (state === "works") playGesture();
-      else timer = setTimeout(playGesture, passageDelay);
+      if (prepared.clip.motionAt && replay.hidden) {
+        const anchor = document.querySelector(`.passage:not([inert]) [data-portrait-look="${state}"]`);
+        if (anchor) {
+          look ??= createPortraitLook(anchor, frame, prepared.clip.motionAt, playGesture);
+          return;
+        }
+      }
+      const wait = replay.hidden ? 100 : 220;
+      if (!light) shine(0.42);
+      timer = setTimeout(playGesture, Math.max(0, wait - (light.currentTime || 0)));
     } else {
       scheduleBlink(blinkDelay);
     }
   }
 
-  function set(next, prepareGuide = false, force = false) {
+  function set(next, prepareGuide = false, restart = "") {
     warm = prepareGuide;
     const clip = gestures[next];
-    if (next === state && !force) {
+    if (next === state && !restart) {
       // Warm up Work during the preceding sentence or its spoken invitation.
       // A completed 06 gesture stays consumed until the actual passage changes.
       if (!clip) prepare(warm && !motion.matches ? gestures.works : undefined);
@@ -212,7 +244,13 @@ export function createPortrait(onWorkCue = () => {}) {
     }
     const previous = state;
     state = next;
+    clearLook();
     clearTimeout(timer);
+    light?.cancel();
+    light = null;
+    replay.hidden = restart !== "replay" || motion.matches;
+    if (clip) replay.setAttribute("aria-label", clip.label);
+    replay.setAttribute("aria-disabled", "true");
     playing?.cancel();
     playing = null;
     retireOverlay();
@@ -228,14 +266,22 @@ export function createPortrait(onWorkCue = () => {}) {
   }
 
   function suspend() {
+    look?.pause();
     clearTimeout(timer);
+    if (light?.playState === "running") light.pause();
     playing?.pause();
   }
   function resume() {
     if (!state || document.hidden) return;
+    look?.resume();
+    if (light?.playState === "paused") light.play();
     if (playing) playing.resume();
     else startOrWait();
   }
+  replay.addEventListener("click", () => {
+    if (!replay.hidden && replay.getAttribute("aria-disabled") !== "true" && gestures[state] && !motion.matches)
+      set(state, warm, "replay");
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) suspend();
     else resume();
@@ -243,7 +289,7 @@ export function createPortrait(onWorkCue = () => {}) {
   window.addEventListener("pagehide", suspend);
   window.addEventListener("pageshow", (event) => { if (event.persisted) resume(); });
   motion.addEventListener("change", () => {
-    if (state) set(state, warm, true);
+    if (state) set(state, warm, "motion");
   });
   return set;
 }
