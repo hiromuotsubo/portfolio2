@@ -23,14 +23,10 @@ function svgElement(tag, attributes = {}, parent) {
 
 function forest(element) {
   const mountains = layer(element, "landscape");
-  const near = layer(element, "forest");
+  mountains.loading = "eager";
   return (p) => {
-    const foreground = clamp(p / 0.33);
-    const distance = clamp((p - 0.18) / 0.72);
-    near.style.opacity = String((0.72 + 0.28 * foreground) * (1 - distance));
-    near.style.transform = `translateY(${5 * (1 - foreground)}%)`;
-    mountains.style.opacity = String(0.04 + 0.96 * distance);
-    mountains.style.transform = `translateY(${2.3 * (1 - distance)}%)`;
+    // Settle onto the original summit coordinates before the photograph arrives.
+    element.style.setProperty("--approach", String(1 - p));
   };
 }
 

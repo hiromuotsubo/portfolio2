@@ -118,7 +118,7 @@ function bodyText(chapter, text) {
 }
 function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
-    (staged ? '<div class="copy" inert>' : '<div class="copy">') +
+    `<div class="copy${i === 0 ? " intro-copy" : ""}"${staged ? " inert" : ""}>` +
     '<p class="eyebrow">' +
     chapterLabel(i) +
     "</p><" +
@@ -283,6 +283,10 @@ function readingStory() {
     )
     .join("");
   const sections = [...main.children];
+  const landscape = document.createElement("div");
+  landscape.className = "reading-landscape";
+  landscape.append(createArt("forest").element);
+  sections[0].querySelector(".body-copy").after(landscape);
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries)

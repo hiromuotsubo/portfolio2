@@ -426,6 +426,20 @@ figure {
   max-width: 29em;
   margin-top: clamp(20px, 4.2svh, 42px);
 }
+.story-captions > .intro-copy[inert] {
+  display: none;
+}
+.intro-copy .title {
+  font-size: clamp(54px, min(8.5vw, 12svh), 148px);
+  line-height: 0.91;
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.intro-copy .body-copy {
+  max-width: 32em;
+  margin-top: clamp(16px, 2.6svh, 28px);
+  font-size: clamp(18px, min(1.75vw, 3svh), 28px);
+}
 .stage-art {
   position: absolute;
   inset: auto 0 0;
@@ -508,6 +522,37 @@ figure {
 }
 [data-kind="forest"] .story-art--forest {
   height: 100%;
+}
+/* The opening landscape has its own full-width canvas. Its measured bounds
+   are also the registration frame for the first Nagano photograph. */
+.shared-stage:has([data-kind="forest"]) {
+  overflow: visible;
+}
+.shared-stage .art-slot[data-kind="forest"] {
+  inset: auto 0 0;
+  height: 55svh;
+}
+.shared-stage [data-kind="forest"] .scene-item {
+  width: max(100%, min(165svh, 248vw));
+  height: min(47svh, 82.67vw, 100%);
+}
+:is(.shared-stage, .reading-landscape) .story-art--forest {
+  background: linear-gradient(180deg, transparent 0%, #eee5cd 56%, #d2cab1 100%);
+}
+:is(.shared-stage, .reading-landscape) .story-art--forest::before {
+  content: "";
+  position: absolute;
+  left: 55%;
+  bottom: 36%;
+  height: 53%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(165deg, #ddab6e, #e6c697 70%, #ead4aa);
+  opacity: calc(0.92 * var(--approach));
+}
+:is(.shared-stage, .reading-landscape) .story-art--forest img {
+  transform-origin: 47.5% 100%;
+  transform: scale(calc(1 + 0.075 * var(--approach)));
 }
 [data-kind="clock"] .scene-item {
   width: min(74%, 1110px, 294cqh);
@@ -782,6 +827,19 @@ figure {
   margin-top: 20px;
   line-height: 1.5;
 }
+.reading-landscape {
+  width: 100vw;
+  height: clamp(150px, 39svh, 500px);
+  margin: 1.6rem 0 1.6rem calc(-1 * var(--gutter));
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: end center;
+}
+.reading-landscape .story-art--forest {
+  width: max(100vw, min(117svh, 220vw));
+  height: 100%;
+}
 .linear-chapter .stage-art {
   position: relative;
   margin-top: 24px;
@@ -883,6 +941,9 @@ figure {
     font-size: clamp(38px, min(10.8vw, 6.9svh), 58px);
     max-width: 16em;
   }
+  .intro-copy .title {
+    font-size: clamp(42px, 13.2vw, 74px);
+  }
   .body-copy,
   .project p,
   .contact-copy {
@@ -951,6 +1012,9 @@ figure {
     inset: auto;
     flex: none;
     margin: 0;
+  }
+  :is(.shared-stage, .reading-landscape) .story-art--forest::before {
+    left: 52.5%;
   }
   .shared-stage [data-kind="forest"] .scene-wrap {
     align-items: flex-end;
@@ -1086,6 +1150,9 @@ figure {
   }
 }
 @media (max-width: 540px) and (min-height: 740px) {
+  .intro-copy .title {
+    font-size: clamp(52px, min(22vw, 10.6svh), 100px);
+  }
   .shared-stage .photo-strip {
     width: min(calc(100% - 2 * var(--gutter)), calc((100cqh - 14px) * 1.3));
     grid-template-columns: repeat(2, minmax(0, 1fr));

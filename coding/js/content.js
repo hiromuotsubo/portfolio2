@@ -1,7 +1,7 @@
 export const chapters = [
   {
     name: "Introduction",
-    title: "Hi, I’m Hiromu Otsubo.",
+    title: "Hiromu Otsubo.",
     paragraphs: [
       "I build websites in Nagano, Japan. My research into how landscapes evoke awe shapes the way I design.",
       "I enjoy taking photographs of the landscapes and little moments I discover around me.",
