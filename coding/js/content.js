@@ -69,32 +69,32 @@ export const works = [
     id: "journey",
     title: "Journey",
     description:
-      "A story-driven web experience that captures the beauty of nature.",
+      "I built a narrow 3D path that opens onto Kamikochi’s peaks, so you can feel the valley’s scale from home.",
     url: "https://www.hiromuotsubo.com/",
   },
   {
     id: "motpri",
     title: "MOTPRI",
     description:
-      "A website for a product brand that conveys its value and appeal.",
+      "To give the printer a sense of scale, I show it in everyday settings as you scroll.",
     url: "https://motpri.vercel.app/en",
   },
   {
     id: "reday",
     title: "re:day",
-    description: "A web gallery to look back on everyday moments.",
+    description: "re:day picks two photos at random from your favorites, bringing back memories you might never think to look for.",
     url: "https://hiromuotsubo.me/apps/re-day/index.html",
   },
   {
     id: "kissa",
     title: "KISSA OME",
-    description: "A website for a retro-style restaurant centered on omurice.",
+    description: "I love making omurice. On this practice site, a splash of ketchup draws your eye down the page.",
     url: "./works/kissa-ome/index.html",
   },
 ];
 
 // Left-to-right order of the two project screens in the Creation chapter.
-export const creationWorks = ["motpri", "journey"].map((id) =>
+export const creationWorks = ["journey", "motpri"].map((id) =>
   works.find((work) => work.id === id),
 );
 
