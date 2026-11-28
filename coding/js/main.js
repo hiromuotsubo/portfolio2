@@ -277,9 +277,7 @@ function readingStory() {
       (c, i) =>
         '<section class="linear-chapter">' +
         copy(i, c.paragraphs, i === 0 ? "h1" : "h2") +
-        '<div class="stage-art"><div class="art-slot"></div></div>' +
-        (i < chapters.length - 1 ? '<div class="scroll-hint">Scroll to continue</div>' : '') +
-        '</section>',
+        '<div class="stage-art"><div class="art-slot"></div></div></section>',
     )
     .join("");
   const sections = [...main.children];

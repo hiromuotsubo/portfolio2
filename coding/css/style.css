@@ -678,9 +678,6 @@ figure {
   position: absolute;
   inset: auto 0 2px;
 }
-.linear-chapter .scroll-hint {
-  margin-top: 12px;
-}
 .end-link {
   display: inline-block;
   font-weight: 500;
