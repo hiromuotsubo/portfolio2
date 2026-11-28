@@ -19,20 +19,52 @@ const kinds = [
   "walker",
 ];
 
-function photoStrip() {
+function introPhotos(wrapper, item, still) {
   const strip = document.createElement("div");
   strip.className = "photo-strip";
+  const frame = document.createElement("div");
+  frame.className = "ridge-frame";
+  strip.append(frame);
   [
     "Forest beneath a blue sky in Nagano",
     "Japanese macaque in the forest",
-    "Autumn avenue in Nagano",
+    "A waterfall framed by autumn leaves in Nagano",
   ].forEach((alt, i) => {
     const image = new Image();
     image.alt = alt;
     image.src = media("nagano-" + (i + 1) + ".webp");
-    strip.append(image);
+    (i === 0 ? frame : strip).append(image);
   });
-  return strip;
+  wrapper.append(strip);
+
+  const photo = frame.firstElementChild;
+  let dx = 0, dy = 0, zoom = 1, time = 0;
+  function update(t) {
+    time = t;
+    const enter = phase(t, 1.88, .26);
+    const finish = phase(t, 2.22, .20);
+    const remaining = 1 - phase(t, 2.43, .33);
+    item.style.opacity = 1 - finish;
+    photo.style.opacity = (enter + finish) / 2;
+    photo.style.transform = `translate(${dx * remaining}px, ${dy * remaining}px) scale(${1 + (zoom - 1) * remaining})`;
+    strip.style.setProperty("--companions", phase(t, 2.58, .19));
+  }
+  // Align the two summits in their own image coordinates before settling into the gallery.
+  // Measuring the untransformed grid cell also works when the mobile gallery stacks.
+  function measure() {
+    const ridge = item.getBoundingClientRect();
+    const cell = frame.getBoundingClientRect();
+    if (!cell.width) return;
+    dx = ridge.left + ridge.width * .475 - (cell.left + cell.width * .474);
+    dy = ridge.top + ridge.height * .50 - (cell.top + cell.height * .423);
+    zoom = ridge.width / cell.width;
+    update(time);
+  }
+  const observer = still ? null : new ResizeObserver(measure);
+  observer?.observe(frame);
+  observer?.observe(item);
+  observer?.observe(wrapper);
+  return { update, destroy: () => observer?.disconnect() };
 }
 
 // Scrub the supplied recording. Keep only the latest requested seek while decoding.
@@ -114,7 +146,7 @@ export function mountScene(host, index, still = false) {
   wrapper.append(item);
   const art = kind === "creation" ? null : createArt(kind);
   if (art) item.append(art.element);
-  let strip;
+  let photos;
   const film =
     kind === "cliffs"
       ? researchFilm(art.element.querySelector("[data-vr]"), still)
@@ -124,19 +156,9 @@ export function mountScene(host, index, still = false) {
   function update(t) {
     switch (kind) {
       case "forest": {
-        const reveal = phase(t, 2, 0.62);
         art.update(phase(t, 0, 0.76));
-        item.style.opacity = 1 - reveal;
-        item.style.transform =
-          "translateY(" + (2 * phase(t, 1, 0.68) + 6 * reveal) + "%)";
-        if (t >= 1 && !strip) {
-          strip = photoStrip();
-          wrapper.append(strip);
-        }
-        if (strip) {
-          strip.style.opacity = reveal;
-          strip.style.transform = "translateY(" + (1 - reveal) * 8 + "%)";
-        }
+        if (t >= 1 && !photos) photos = introPhotos(wrapper, item, still);
+        photos?.update(t);
         break;
       }
       case "clock":
@@ -177,6 +199,7 @@ export function mountScene(host, index, still = false) {
     update,
     destroy() {
       film?.destroy();
+      photos?.destroy();
     },
   };
 }

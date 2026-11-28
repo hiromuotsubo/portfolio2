@@ -8,6 +8,7 @@ export function projectGallery(main, select, reduced) {
     <div class="project-copy"><h1></h1><p></p><a class="project-link">View Site</a></div>
     <a class="project-shot"><img width="1440" height="749" alt=""></a>
     <div class="project-ground" aria-hidden="true"></div>
+    <span class="scroll-hint">Scroll for next project</span>
   </article>`;
   const stage = main.firstElementChild;
   const copy = stage.querySelector(".project-copy");
@@ -17,6 +18,7 @@ export function projectGallery(main, select, reduced) {
   const shot = stage.querySelector(".project-shot");
   const screenshot = shot.querySelector("img");
   const ground = stage.querySelector(".project-ground");
+  const hint = stage.querySelector(".scroll-hint");
   const strips = works.map(({ id }) => {
     const img = new Image();
     img.src = media(id + "-under.webp");
@@ -41,6 +43,7 @@ export function projectGallery(main, select, reduced) {
     if (i !== active) {
       active = i;
       const w = works[i];
+      hint.hidden = i === works.length - 1;
       select(i);
       title.textContent = String(i + 1).padStart(2, "0") + " / " + w.title;
       description.textContent = w.description;

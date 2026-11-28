@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { chapters, works, creationWorks, contact } from "./content.js";
 import { setWorkLink } from "./work-links.js";
-import { media, mountScene, storyStage, clamp } from "./scenes.js";
+import { media, mountScene, storyStage } from "./scenes.js";
 import { createArt } from "./art.js";
 import { createCursorFollower } from "./cursor-follower.js";
 import { createPortrait } from "./portrait.js";
@@ -161,11 +161,11 @@ function story() {
   main.innerHTML =
     '<section class="viewport"><div class="story-captions">' +
     chapters.map((c, i) => copy(i, c.paragraphs, "h1", true)).join("") +
-    '</div><div class="stage-art shared-stage"></div><div class="scroll-hint">Scroll to explore</div>' +
+    '</div><div class="stage-art shared-stage"></div><div class="story-footer"><span class="scroll-hint">Scroll to continue</span>' +
     '<nav class="story-stepper" aria-label="Story passages"><span class="step-count"><span class="sr-only">Passage </span><span class="step-number"></span><span aria-hidden="true"> / </span><span class="sr-only"> of </span>' +
     total +
     "</span>" +
-    '<button type="button" aria-label="Previous passage">←</button><button type="button" aria-label="Next passage">→</button></nav></section>';
+    '<button type="button" aria-label="Previous passage">←</button><button type="button" aria-label="Next passage">→</button></nav></div></section>';
   const viewport = main.firstElementChild;
   const panels = [...viewport.querySelectorAll(".story-captions .copy")];
   const passages = panels.map(
@@ -180,6 +180,16 @@ function story() {
   const stepper = viewport.querySelector(".story-stepper");
   const count = stepper.querySelector(".step-number");
   const [previous, next] = stepper.querySelectorAll("button");
+  const phoneLayout = matchMedia("(max-width: 700px)");
+  const portrait = document.querySelector(".portrait");
+  function placePortrait() {
+    if (phoneLayout.matches && chapter === 5 && step > startTimes[5]) {
+      activePassage.append(portrait);
+    } else if (viewport.contains(portrait)) {
+      main.before(portrait);
+    }
+  }
+  phoneLayout.addEventListener("change", placePortrait);
   let chapter = -1,
     step = 0,
     activePassage;
@@ -199,6 +209,8 @@ function story() {
       activePassage = passage;
       passage.inert = false;
       step = startTimes[i] + beat;
+      placePortrait();
+      hint.hidden = step === total - 1;
       count.textContent = number(step);
       previous.setAttribute("aria-disabled", String(step === 0));
       next.setAttribute("aria-disabled", String(step === total - 1));
@@ -210,20 +222,49 @@ function story() {
       );
     }
     stage.update(i, time);
-    hint.style.opacity = clamp(1 - time * 2.6);
   }
   const sequence = pinSequence(viewport, "story", total, 0.86, render);
+  let ridgeTransition;
+  function cancelRidge() {
+    ridgeTransition?.kill();
+  }
+  function showRidge() {
+    const cursor = { time: sequence.time };
+    const events = new AbortController();
+    const release = () => {
+      events.abort();
+      ridgeTransition = null;
+    };
+    for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "resize", "pagehide"]) {
+      window.addEventListener(event, cancelRidge, { passive: true, signal: events.signal });
+    }
+    ridgeTransition = gsap.timeline({
+      onUpdate: () => sequence.seek(cursor.time, "instant"),
+      onComplete: release,
+      onInterrupt: release,
+    });
+    // 2.18 sits on the shared-summit plateau of the existing scroll animation.
+    ridgeTransition.to(cursor, { time: 2.18, duration: 0.32, ease: "sine.inOut" })
+      .to(cursor, { time: 2.78, duration: 0.42, ease: "sine.inOut" }, ">+0.25");
+  }
   previous.onclick = () => {
+    cancelRidge();
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };
   next.onclick = () => {
-    if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
+    cancelRidge();
+    if (step === 1 && phoneLayout.matches) showRidge();
+    else if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
   };
   return {
     jump(i) {
+      cancelRidge();
       sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
+      cancelRidge();
+      phoneLayout.removeEventListener("change", placePortrait);
+      if (viewport.contains(portrait)) main.before(portrait);
       stage.destroy();
       sequence.destroy();
     },
@@ -236,7 +277,9 @@ function readingStory() {
       (c, i) =>
         '<section class="linear-chapter">' +
         copy(i, c.paragraphs, i === 0 ? "h1" : "h2") +
-        '<div class="stage-art"><div class="art-slot"></div></div></section>',
+        '<div class="stage-art"><div class="art-slot"></div></div>' +
+        (i < chapters.length - 1 ? '<div class="scroll-hint">Scroll to continue</div>' : '') +
+        '</section>',
     )
     .join("");
   const sections = [...main.children];
@@ -289,7 +332,7 @@ function readingStory() {
   image.className = "reading-portrait";
   sections[0].prepend(image);
   // In the continuous reading layout the two 06 passages share a still portrait.
-  sections[5].prepend(image.cloneNode());
+  sections[5].querySelector(".copy").after(image.cloneNode());
   sections
     .at(-1)
     .insertAdjacentHTML(

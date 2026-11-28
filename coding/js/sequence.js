@@ -16,6 +16,9 @@ export function pinSequence(stage, id, units, screensPerUnit, render) {
     onRefresh: draw,
   });
   return {
+    get time() {
+      return trigger.progress * units;
+    },
     seek(time, behavior = "auto") {
       const { start, end } = trigger;
       window.scrollTo({
