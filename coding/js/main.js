@@ -112,8 +112,8 @@ function bodyText(chapter, text) {
     text = text.replace(work.title, anchor.outerHTML);
   }
   return text.replace(
-    "the Work section above",
-    'the <a class="inline-work" href="#work">Work</a> section above',
+    "Open Work",
+    '<a class="inline-work work-invitation" href="#work">Open Work</a>',
   );
 }
 function copy(i, paragraphs, titleTag = "h2", staged = false) {

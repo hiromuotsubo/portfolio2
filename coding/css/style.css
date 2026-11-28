@@ -145,6 +145,10 @@ body[data-chapter="01"] .cursor-leaf {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
 }
+.work-invitation {
+  color: var(--accent);
+  text-decoration-thickness: 0.085em;
+}
 .inline-work:hover {
   color: var(--accent);
 }

@@ -3,7 +3,7 @@ export const chapters = [
     name: "Introduction",
     title: "Hi, I’m Hiromu Otsubo.",
     paragraphs: [
-      "I live in Nagano, Japan, surrounded by mountains and nature.",
+      "I build websites in Nagano, Japan. My research into how landscapes evoke awe shapes the way I design.",
       "I enjoy taking photographs of the landscapes and little moments I discover around me.",
       "Here are some of the photographs I’ve taken around Nagano.",
     ],
@@ -41,7 +41,7 @@ export const chapters = [
     paragraphs: [
       "After starting my career, I wanted to create designs of my own, so I began studying web design alongside my full-time job.",
       "Through personal projects like Journey and MOTPRI, I’m learning to design websites with visitors in mind—what they’re looking for and how to communicate each site’s message and appeal clearly.",
-      "You can explore more of my work in the Work section above.",
+      "Open Work to explore all four projects.",
     ],
   },
   {

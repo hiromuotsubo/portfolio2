@@ -37,10 +37,20 @@ export function projectGallery(main, select, reduced) {
     img.decode().catch(() => {});
   }
   let active = -1;
+  let arrivals = [];
   function render(time) {
     const i = Math.floor(time),
       local = time - i;
     if (i !== active) {
+      if (active >= 0 && !reduced) {
+        arrivals.forEach((animation) => animation.cancel());
+        arrivals = [copy, shot].map((element) =>
+          element.animate([{ opacity: 0.78 }, { opacity: 1 }], {
+            duration: 180,
+            easing: "ease-out",
+          }),
+        );
+      }
       active = i;
       const w = works[i];
       hint.hidden = i === works.length - 1;
@@ -54,12 +64,6 @@ export function projectGallery(main, select, reduced) {
       prepare(i + 1);
       prepare(i - 1);
     }
-    const enter = i === 0 || reduced ? 1 : phase(local, 0.035, 0.18);
-    const leave =
-      i === works.length - 1 || reduced ? 0 : phase(local, 0.81, 0.18);
-    copy.style.opacity = shot.style.opacity = enter * (1 - leave);
-    copy.style.translate = `0 ${(1 - enter) * 10 - leave * 9}px`;
-    shot.style.translate = `0 ${(1 - enter) * 16 - leave * 12}px`;
     const nextBlend =
       !reduced && i < works.length - 1 ? phase(local, 0.83, 0.17) : 0;
     strips.forEach((img, j) => {
@@ -75,6 +79,9 @@ export function projectGallery(main, select, reduced) {
     jump(i) {
       sequence.seek(i + 0.34);
     },
-    destroy: sequence.destroy,
+    destroy() {
+      sequence.destroy();
+      arrivals.forEach((animation) => animation.cancel());
+    },
   };
 }
