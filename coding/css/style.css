@@ -776,7 +776,7 @@ figure {
   mask-image: linear-gradient(black, black), linear-gradient(90deg, black 47%, transparent 53%);
   mask-size: 100% calc(var(--bar) + 1px), 220% 100%;
   mask-repeat: no-repeat;
-  animation: reveal-page 380ms cubic-bezier(.4, 0, .25, 1) both;
+  animation: reveal-page 480ms cubic-bezier(.4, 0, .25, 1) both;
 }
 @keyframes reveal-page {
   from { mask-position: 0 0, 100% 0; }
