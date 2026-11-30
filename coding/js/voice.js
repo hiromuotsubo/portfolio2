@@ -241,15 +241,15 @@ export function createNarration(setPortrait) {
       failed(task);
     }
   }
-  sound.addEventListener("click", () => {
-    enabled = !enabled;
+  function setSound(on, greet = false) {
+    enabled = on;
     sound.setAttribute("aria-pressed", String(enabled));
     sound.querySelector(".sound-state").textContent = enabled ? "On" : "Off";
     if (!enabled) {
       if (run) settle();
       status.textContent = "";
       updateUI();
-    } else if (line && !heard.has(line)) {
+    } else if (line && (greet || !heard.has(line))) {
       start(true);
     } else {
       // Also unlock when the visitor enables sound on Work or Contact.
@@ -258,7 +258,8 @@ export function createNarration(setPortrait) {
       } catch {}
       updateUI();
     }
-  });
+  }
+  sound.addEventListener("click", () => setSound(!enabled));
   play.addEventListener("click", () => {
     if (run) settle();
     else start(true);
@@ -275,7 +276,7 @@ export function createNarration(setPortrait) {
   });
   window.addEventListener("pagehide", interrupt);
 
-  return function select(
+  function select(
     next,
     prepareGuide = false,
     key = null,
@@ -303,5 +304,6 @@ export function createNarration(setPortrait) {
       setPortrait(next, warm);
       updateUI();
     }
-  };
+  }
+  return { select, greet: () => setSound(true, true) };
 }

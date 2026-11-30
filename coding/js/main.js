@@ -18,7 +18,7 @@ const resetFollower = createCursorFollower();
 const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
-const selectPortrait = createNarration(
+const { select: selectPortrait, greet } = createNarration(
   createPortrait((on) => workNav.classList.toggle("cue", on)),
 );
 const compact = matchMedia(
@@ -516,4 +516,46 @@ window.addEventListener("pagehide", () => {
 });
 compact.addEventListener("change", () => remountAtCurrentSection());
 mount(currentRoute(), history.state?.scroll || 0);
+if (route === "story" && !history.state?.scroll) showWelcome();
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+function showWelcome() {
+  const dialog = document.querySelector(".welcome");
+  const key = "portfolio-welcome-seen";
+  try {
+    if (sessionStorage.getItem(key)) return;
+  } catch {}
+
+  const root = document.documentElement;
+  function finish(withSound) {
+    if (!dialog.open || root.dataset.welcome !== "open") return;
+    try {
+      sessionStorage.setItem(key, "1");
+    } catch {}
+    if (withSound && route === "story") {
+      // A quick tap can precede the reading layout's first observer callback.
+      const slot = main.querySelector('.voice-slot[data-line="intro"]');
+      if (slot) selectPortrait("hidden", false, "intro", slot);
+      greet();
+    }
+    root.dataset.welcome = "entering";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => {
+      dialog.close();
+      delete root.dataset.welcome;
+      main.focus({ preventScroll: true });
+    }, reduced ? 0 : 460);
+  }
+
+  root.dataset.welcome = "open";
+  dialog.showModal();
+  dialog.querySelector("[data-welcome-sound]").onclick = () => finish(true);
+  dialog.querySelector("[data-welcome-quiet]").onclick = () => finish(false);
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    finish(false);
+  });
+  const onNavigate = () => finish(false);
+  window.addEventListener("popstate", onNavigate);
+  dialog.addEventListener("close", () => window.removeEventListener("popstate", onNavigate), { once: true });
+}

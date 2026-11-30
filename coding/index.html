@@ -121,6 +121,16 @@
       <span class="voice-status sr-only" role="status"></span>
     </div>
     <main id="main" tabindex="-1"></main>
+    <dialog class="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+      <div class="welcome-copy">
+        <h2 id="welcome-title" tabindex="-1" autofocus>Can I say hello?</h2>
+        <p id="welcome-description">Turn on sound to hear me speak from the portrait.</p>
+        <div class="welcome-actions">
+          <button type="button" data-welcome-sound>Turn sound on</button>
+          <button type="button" data-welcome-quiet>Keep it quiet</button>
+        </div>
+      </div>
+    </dialog>
     <noscript
       ><section>
         <h1>Hi, I’m Hiromu Otsubo.</h1>
