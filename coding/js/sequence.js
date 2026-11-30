@@ -3,8 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // The pin and the illustration use the same scroll position, including after
 // layout refreshes. There is no second playhead to restore on back or reload.
 export function pinSequence(stage, id, units, screensPerUnit, render) {
-  const draw = (self) =>
-    render(Math.min(units - 0.00001, self.progress * units));
+  const draw = (self) => render(self.progress * units);
   render(0);
   const trigger = ScrollTrigger.create({
     id,

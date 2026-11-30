@@ -786,19 +786,45 @@ figure {
   justify-content: center;
   min-height: 28px;
 }
-.scroll-hint {
-  color: var(--accent);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: center;
-  pointer-events: none;
-}
-.scroll-hint::after {
-  content: " ↓";
-}
-.project .scroll-hint {
+.project-footer {
   position: absolute;
-  inset: auto 0 2px;
+  z-index: 1;
+  right: 17%;
+  bottom: calc(30% + 8px);
+  pointer-events: auto;
+}
+.project-next,
+.project-contact {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.project-next-label {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 450;
+}
+.project-contact {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.project-footer :is(button, a):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-next:is(:hover, :focus-visible) .project-next-label {
+  text-decoration: none;
 }
 .end-link {
   display: inline-block;
@@ -816,6 +842,15 @@ figure {
 .project-copy {
   width: 39%;
   padding-top: 4.3svh;
+}
+.project-index {
+  display: block;
+  grid-column: 1 / -1;
+  margin-bottom: 0.45em;
+  color: var(--soft);
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .project h1 {
   font-size: clamp(40px, 4.3vw, 76px);
@@ -866,10 +901,12 @@ figure {
 }
 .project-ground {
   position: absolute;
-  bottom: 2.5svh;
-  left: 3%;
-  width: 94%;
-  height: 23%;
+  bottom: max(32px, 2.5svh);
+  --strip-height: 23svh;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(94%, calc(var(--strip-height) * 1730 / 240));
+  aspect-ratio: 1730 / 240;
   pointer-events: none;
 }
 .project-ground img {
@@ -1128,9 +1165,6 @@ figure {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-top: 1px solid var(--rule);
   }
-  .project .scroll-hint {
-    bottom: max(5px, env(safe-area-inset-bottom));
-  }
   .shared-stage .scene-wrap {
     align-items: center;
   }
@@ -1225,8 +1259,8 @@ figure {
     font-size: 16px;
   }
   .project-ground {
-    height: 14%;
-    bottom: 4svh;
+    --strip-height: 14svh;
+    bottom: max(4svh, calc(34px + env(safe-area-inset-bottom, 0px)));
   }
   .contact-links {
     max-width: none;
@@ -1455,7 +1489,7 @@ figure {
     margin: 0;
   }
   .project-ground {
-    height: 16%;
-    bottom: 2svh;
+    --strip-height: 16svh;
+    bottom: max(32px, 2svh);
   }
 }

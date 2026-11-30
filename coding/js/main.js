@@ -211,7 +211,7 @@ function story() {
   function render(time) {
     const i = startTimes.findLastIndex((start) => time >= start);
     const local = time - startTimes[i],
-      beat = Math.floor(local);
+      beat = Math.min(Math.floor(local), chapterLengths[i] - 1);
     if (i !== chapter) {
       if (chapter >= 0) panels[chapter].inert = true;
       chapter = i;
