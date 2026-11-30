@@ -60,16 +60,19 @@ video {
   display: block;
   max-width: 100%;
 }
+.cursor-leaf,
+.forest-cue::before {
+  width: 20px;
+  height: 20px;
+  clip-path: path("M0 12.4C3.6 5.4 10.6 3.4 20 6.8C17.2 13.2 9.6 17.2 0 12.4Z");
+}
 .cursor-leaf {
   --leaf-ink: 19%;
   position: fixed;
   z-index: 2;
   top: -10px;
   left: -10px;
-  width: 20px;
-  height: 20px;
   background: color-mix(in srgb, var(--accent) var(--leaf-ink), transparent);
-  clip-path: path("M0 12.4C3.6 5.4 10.6 3.4 20 6.8C17.2 13.2 9.6 17.2 0 12.4Z");
   opacity: 0;
   pointer-events: none;
 }
@@ -464,6 +467,34 @@ summary::-webkit-details-marker {
   line-height: 1.35;
   font-weight: 500;
 }
+.chapter-label {
+  font-variant-numeric: tabular-nums;
+}
+.chapter-name {
+  margin-inline-start: 0.45em;
+  color: var(--accent);
+}
+.chapter-progress {
+  appearance: none;
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1px;
+  color: var(--accent);
+  background: var(--rule);
+}
+.chapter-progress::-webkit-progress-bar {
+  background: var(--rule);
+}
+.chapter-progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.chapter-progress::-moz-progress-bar {
+  background: var(--accent);
+}
 h1,
 h2,
 h3,
@@ -620,6 +651,37 @@ figure {
 :is(.shared-stage, .reading-landscape) .story-art--forest img {
   transform-origin: 47.5% 100%;
   transform: scale(calc(1 + 0.075 * var(--approach)));
+}
+.forest-cue {
+  position: absolute;
+  top: 27%;
+  left: max(17%, calc((100% - 100vw) / 2 + var(--gutter)));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: clamp(16px, 1.2vw, 18px);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.forest-cue strong {
+  font-size: 1.22em;
+  font-weight: 700;
+}
+.forest-cue::before {
+  content: "";
+  background: currentColor;
+  transform: translate(calc(-8px * var(--fall, 0)), calc(16px * var(--fall, 0))) rotate(-38deg);
+}
+@media (width > 700px) {
+  body:has(.shared-stage .forest-cue) .cursor-leaf {
+    visibility: hidden;
+  }
+}
+.reading-landscape .forest-cue {
+  display: none;
 }
 [data-kind="clock"] .scene-item {
   width: min(74%, 1110px, 294cqh);
@@ -929,7 +991,7 @@ figure {
     display: none;
   }
   .voice-panel {
-    top: calc(var(--bar) + var(--top) + 21px);
+    top: calc(var(--bar) + var(--top) + 31px);
     left: var(--gutter);
     right: calc(var(--edge) + var(--frame) + 8px);
     width: auto;
@@ -1032,11 +1094,13 @@ figure {
   [data-kind="cliffs"] {
     --panorama-ratio: 2.4;
   }
+  .shared-stage .forest-cue {
+    display: none;
+  }
   .story-stepper {
     display: flex;
     align-items: center;
     flex: 1;
-    margin-left: 14px;
     color: var(--accent);
   }
   .step-count {
@@ -1316,6 +1380,9 @@ figure {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .reading-landscape .forest-cue {
+    display: inline-flex;
+  }
   *,
   *::before,
   *::after {

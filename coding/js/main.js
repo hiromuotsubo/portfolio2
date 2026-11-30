@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { chapters, works, creationWorks, contact } from "./content.js";
 import { setWorkLink } from "./work-links.js";
-import { media, mountScene, storyStage } from "./scenes.js";
+import { phase, media, mountScene, storyStage, finalStrokeDuration } from "./scenes.js";
 import { createArt } from "./art.js";
 import { createCursorFollower } from "./cursor-follower.js";
 import { createPortrait } from "./portrait.js";
@@ -39,6 +39,7 @@ const entryPositions = new Map();
 let currentEntry = history.state?.entry || crypto.randomUUID();
 let renderedEntry = currentEntry;
 let reading = false;
+let openingCueFinished = false;
 let mountedCompact = compact.matches;
 history.replaceState(
   { ...history.state, entry: currentEntry },
@@ -94,8 +95,13 @@ function heading(i) {
     "</span>"
   );
 }
-function chapterLabel(i) {
-  return number(i) + " / " + chapters[i].name;
+function chapterLabel(i, staged) {
+  const position = "Chapter " + number(i) + " of " + String(chapters.length).padStart(2, "0");
+  const name = chapters[i].name;
+  return '<p class="eyebrow chapter-label"><span>' + position + '</span> ' +
+    '<span class="chapter-name">' + name + '</span>' +
+    (staged ? '<progress class="chapter-progress" aria-label="Progress through ' + name + '" max="1" value="0"></progress>' : '') +
+    '</p>';
 }
 function voiceLine(chapter, beat) {
   if (chapter === 0) return "intro";
@@ -123,9 +129,8 @@ function bodyText(chapter, text, gesture) {
 function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
     `<div class="copy${i === 0 ? " intro-copy" : ""}"${staged ? " inert" : ""}>` +
-    '<p class="eyebrow">' +
-    chapterLabel(i) +
-    "</p><" +
+    chapterLabel(i, staged) +
+    "<" +
     titleTag +
     ' class="title">' +
     heading(i) +
@@ -150,6 +155,13 @@ function copy(i, paragraphs, titleTag = "h2", staged = false) {
     "</div>"
   );
 }
+function createForestCue() {
+  const cue = document.createElement("span");
+  cue.className = "forest-cue";
+  cue.innerHTML = "<span><strong>Scroll</strong> to begin</span>";
+  return cue;
+}
+
 function story() {
   fillIndex(chapters.map((c) => c.name));
   if (!compact.matches) {
@@ -165,23 +177,22 @@ function story() {
   main.innerHTML =
     '<section class="viewport"><div class="story-captions">' +
     chapters.map((c, i) => copy(i, c.paragraphs, "h1", true)).join("") +
-    '</div><div class="stage-art shared-stage"></div><div class="story-footer"><span class="scroll-hint">Scroll to continue</span>' +
+    '</div><div class="stage-art shared-stage"></div><div class="story-footer">' +
     '<nav class="story-stepper" aria-label="Story passages"><span class="step-count"><span class="sr-only">Passage </span><span class="step-number"></span><span aria-hidden="true"> / </span><span class="sr-only"> of </span>' +
     total +
     "</span>" +
     '<button type="button" aria-label="Previous passage">←</button><button type="button" aria-label="Next passage">→</button></nav></div></section>';
   const viewport = main.firstElementChild;
   const panels = [...viewport.querySelectorAll(".story-captions .copy")];
+  const progressBars = panels.map(panel => panel.querySelector(".chapter-progress"));
+  const lastChapter = chapters.length - 1;
+  const endLink = panels[lastChapter].querySelector(".end-link");
   const passages = panels.map(
     (panel) => panel.querySelector(".passages").children,
   );
-  const stage = storyStage(
-      viewport.querySelector(".shared-stage"),
-      startTimes,
-      chapterLengths,
-    ),
-    hint = viewport.querySelector(".scroll-hint");
+  const stage = storyStage(viewport.querySelector(".shared-stage"), startTimes, chapterLengths);
   const stepper = viewport.querySelector(".story-stepper");
+  let cue = openingCueFinished ? null : createForestCue();
   const count = stepper.querySelector(".step-number");
   const [previous, next] = stepper.querySelectorAll("button");
   const phoneLayout = matchMedia("(max-width: 700px)");
@@ -207,12 +218,16 @@ function story() {
       panels[i].inert = false;
       markIndex(i);
     }
+    // Keep the finished line visible for the hold before the next chapter.
+    const completion = i === lastChapter ? 1 + finalStrokeDuration : chapterLengths[i] - 0.16;
+    const fraction = Math.min(1, local / completion);
+    progressBars[i].value = fraction;
+    if (i === lastChapter) endLink.hidden = fraction < 1;
     const passage = passages[i][Math.min(beat, passages[i].length - 1)];
     const nextStep = startTimes[i] + beat;
     if (nextStep !== step || !activePassage) {
       step = nextStep;
       count.textContent = number(step);
-      hint.hidden = step === total - 1;
       previous.setAttribute("aria-disabled", String(step === 0));
       next.setAttribute("aria-disabled", String(step === total - 1));
     }
@@ -229,13 +244,24 @@ function story() {
       );
     }
     stage.update(i, time);
+    if (cue) {
+      if (time >= 0.34) {
+        cue.remove();
+        cue = null;
+        openingCueFinished = true;
+      } else {
+        if (!cue.isConnected) viewport.querySelector('[data-kind="forest"] .scene-item').append(cue);
+        cue.style.setProperty("--fall", phase(time, 0, 0.34));
+        cue.style.opacity = 1 - phase(time, 0.10, 0.24);
+      }
+    }
   }
   const sequence = pinSequence(viewport, "story", total, 0.86, render);
   previous.onclick = () => {
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };
   next.onclick = () => {
-    if (step < total - 1) sequence.seek(step + 1 + 0.76, "smooth");
+    if (step < total - 1) sequence.seek(step === total - 2 ? total : step + 1 + 0.76, "smooth");
   };
   return {
     jump(i) {
@@ -262,7 +288,9 @@ function readingStory() {
   const sections = [...main.children];
   const landscape = document.createElement("div");
   landscape.className = "reading-landscape";
-  landscape.append(createArt("forest").element);
+  const forest = createArt("forest").element;
+  if (!reading) forest.append(createForestCue());
+  landscape.append(forest);
   sections[0].querySelector(".body-copy").after(landscape);
   const observer = new IntersectionObserver(
     (entries) => {

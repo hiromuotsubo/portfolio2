@@ -9,6 +9,8 @@ const ease = (value) => {
   return t * t * (3 - 2 * t);
 };
 export const phase = (time, start, duration) => ease((time - start) / duration);
+// The final drawing ends during the second passage, before its reading hold.
+export const finalStrokeDuration = 0.77;
 const kinds = [
   "forest",
   "clock",
@@ -171,7 +173,7 @@ export function mountScene(host, index, still = false) {
         break;
       }
       case "walker":
-        art.update(0.54 * phase(t, 0, 0.8) + 0.46 * phase(t, 1, 0.77));
+        art.update(0.54 * phase(t, 0, 0.8) + 0.46 * phase(t, 1, finalStrokeDuration));
         break;
     }
   }
