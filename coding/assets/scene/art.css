@@ -19,6 +19,7 @@
 }
 .story-art--cliffs {
   aspect-ratio: var(--panorama-ratio);
+  max-height: calc(100cqh + var(--awe-headroom, 0px));
 }
 .story-art > .story-art__cliff {
   inset: auto auto 0 0;

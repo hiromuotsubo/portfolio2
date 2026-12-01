@@ -184,6 +184,16 @@ function story() {
     '<button type="button" aria-label="Previous passage">←</button><button type="button" aria-label="Next passage">→</button></nav></div></section>';
   const viewport = main.firstElementChild;
   const panels = [...viewport.querySelectorAll(".story-captions .copy")];
+  // The common caption grid reserves room for the longest chapter. Awe can use
+  // the spare height above its stage while keeping the original panorama width.
+  const aweCopy = panels[chapters.findIndex(chapter => chapter.name === "Awe")];
+  const captions = aweCopy.parentElement;
+  const panoramaSpace = new ResizeObserver(() => {
+    const clearance = Math.max(0, captions.offsetHeight - aweCopy.offsetHeight - 12);
+    viewport.style.setProperty("--awe-headroom", clearance + "px");
+  });
+  panoramaSpace.observe(captions);
+  panoramaSpace.observe(aweCopy);
   const progressBars = panels.map(panel => panel.querySelector(".chapter-progress"));
   const lastChapter = chapters.length - 1;
   const endLink = panels[lastChapter].querySelector(".end-link");
@@ -268,6 +278,7 @@ function story() {
       sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
+      panoramaSpace.disconnect();
       phoneLayout.removeEventListener("change", placePortrait);
       if (viewport.contains(portrait)) main.before(portrait);
       stage.destroy();

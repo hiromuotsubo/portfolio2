@@ -739,7 +739,8 @@ figure {
   height: 100%;
 }
 /* The opening landscape extends to both edges of the viewport. */
-.shared-stage:has([data-kind="forest"]) {
+.shared-stage:has([data-kind="forest"], [data-kind="cliffs"]),
+.shared-stage .art-slot[data-kind="cliffs"] {
   overflow: visible;
 }
 .shared-stage .art-slot[data-kind="forest"] {
@@ -804,7 +805,8 @@ figure {
 }
 [data-kind="cliffs"] {
   --art-inset: 0px;
-  --panorama-ratio: 3.45;
+  --panorama-width-factor: 3.45;
+  --panorama-ratio: 2.55;
 }
 [data-kind="cliffs"] .scene-wrap {
   inset: 0 min(var(--gutter), 4.1vw) min(clamp(32px, 4.5svh, 48px), 16cqh);
@@ -815,7 +817,7 @@ figure {
 [data-kind="cliffs"] .scene-item {
   position: relative;
   inset: auto;
-  width: min(1080px, 100cqw, calc(100cqh * var(--panorama-ratio)));
+  width: min(1080px, 100cqw, calc(100cqh * var(--panorama-width-factor)));
 }
 [data-kind="chair"] .scene-item {
   width: min(82%, 1260px, calc((100cqh - 3svh) * 3.9));
@@ -1245,7 +1247,8 @@ figure {
     margin: clamp(20px, 4svh, 36px) auto 0;
   }
   [data-kind="cliffs"] {
-    --panorama-ratio: 2.4;
+    --panorama-width-factor: 2.4;
+    --panorama-ratio: 1.78;
   }
   .shared-stage .forest-cue {
     display: none;
