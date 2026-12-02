@@ -413,6 +413,24 @@ summary::-webkit-details-marker {
 .portrait-mouth.show {
   opacity: 1;
 }
+.work-swallow {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: clamp(23px, 2.3vw, 36px);
+  color: var(--accent);
+  z-index: 10;
+  pointer-events: none;
+}
+.work-swallow svg { display: block; fill: currentColor; }
+.work-swallow .wing {
+  transform-origin: 19px 19px;
+  animation: swallow-wingbeat .25s ease-in-out infinite alternate;
+}
+@keyframes swallow-wingbeat {
+  to { transform: scaleY(.22); }
+}
+.work-swallow .perched, .work-swallow.at-rest .flying { display: none; }
+.work-swallow.at-rest .perched { display: block; }
 .portrait-look {
   position: fixed;
   inset: 0;

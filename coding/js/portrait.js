@@ -104,7 +104,7 @@ function playClip(video, paint, finish, endAt = Infinity) {
   return { pause, resume, cancel };
 }
 
-export function createPortrait(onWorkCue = () => {}) {
+export function createPortrait(onWorkCue = () => {}, onWorkFrame = () => {}) {
   const frame = document.querySelector(".portrait");
   const film = frame.querySelector(".portrait-film");
   const replay = frame.querySelector(".portrait-replay");
@@ -197,6 +197,7 @@ export function createPortrait(onWorkCue = () => {}) {
           look.dismiss(clearLook);
           shine(0.14);
         }
+        if (pointsToWork && !cued) onWorkFrame(time, clip.cueAt);
         if (pointsToWork && !cued && time >= clip.cueAt) {
           cued = true;
           onWorkCue(true);

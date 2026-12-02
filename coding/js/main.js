@@ -7,6 +7,7 @@ import { createArt } from "./art.js";
 import { createCursorFollower } from "./cursor-follower.js";
 import { createPortrait } from "./portrait.js";
 import { createNarration } from "./voice.js";
+import { guideWithSwallow } from "./work-swallow.js";
 import { pinSequence } from "./sequence.js";
 import { projectGallery } from "./projects.js";
 import "../assets/scene/art.css";
@@ -19,7 +20,10 @@ const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
 const { select: selectPortrait, greet } = createNarration(
-  createPortrait((on) => workNav.classList.toggle("cue", on)),
+  createPortrait(on => {
+    workNav.classList.toggle("cue", on);
+    if (on) controller?.workCue?.();
+  }, (time, cueAt) => controller?.workFrame?.(time, cueAt)),
 );
 const compact = matchMedia(
   "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 700px) and (max-height: 620px), (max-width: 360px) and (max-height: 680px)",
@@ -218,6 +222,27 @@ function story() {
   let chapter = -1,
     step = 0,
     activePassage;
+  const creation = chapters.findIndex(c => c.name === "Creation");
+  const invitation = startTimes[creation] + 2;
+  let bird, holding = false, deadline;
+  function releaseHold() {
+    if (!holding) return;
+    clearTimeout(deadline);
+    holding = false;
+    next.setAttribute("aria-disabled", String(step === total - 1));
+  }
+  function clearGuide() {
+    releaseHold();
+    bird?.destroy();
+    bird = null;
+  }
+  function limitScroll(time, prior) {
+    const entering = prior < invitation && time >= invitation;
+    if (time > prior && (entering || holding)) {
+      return Math.min(time, Math.max(prior, invitation + .14));
+    }
+    return time;
+  }
   function render(time) {
     const i = startTimes.findLastIndex((start) => time >= start);
     const local = time - startTimes[i],
@@ -241,19 +266,27 @@ function story() {
       previous.setAttribute("aria-disabled", String(step === 0));
       next.setAttribute("aria-disabled", String(step === total - 1));
     }
+    stage.update(i, time);
     if (passage !== activePassage) {
+      clearGuide();
       if (activePassage) activePassage.inert = true;
       activePassage = passage;
       passage.inert = false;
       placePortrait();
       const line = voiceLine(i, beat);
-      selectPortrait(
-        chapters[i].portraitByPassage?.[beat] ?? "story",
-        i === 4 && beat === 1,
-        line,
-      );
+      const mode = chapters[i].portraitByPassage?.[beat] ?? "story";
+      if (mode === "works") {
+        selectPortrait("story", true);
+        holding = true;
+        next.setAttribute("aria-disabled", "true");
+        bird = guideWithSwallow(viewport.querySelector(".creation-pair .browser-frame:last-child"),
+          portrait, workNav, () => selectPortrait(mode, false, line));
+        // A broken or stalled media device must never strand the visitor.
+        deadline = setTimeout(clearGuide, 8500);
+      } else {
+        selectPortrait(mode, i === creation && beat === 1, line);
+      }
     }
-    stage.update(i, time);
     if (cue) {
       if (time >= 0.34) {
         cue.remove();
@@ -266,18 +299,30 @@ function story() {
       }
     }
   }
-  const sequence = pinSequence(viewport, "story", total, 0.86, render);
+  const sequence = pinSequence(viewport, "story", total, 0.86, render, limitScroll);
   previous.onclick = () => {
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };
   next.onclick = () => {
-    if (step < total - 1) sequence.seek(step === total - 2 ? total : step + 1 + 0.76, "smooth");
+    if (!holding && step < total - 1) sequence.seek(step === total - 2 ? total : step + 1 + 0.76, "smooth");
   };
   return {
+    restore: sequence.restore,
+    workFrame(time, cueAt) {
+      if (!bird) return;
+      if (time >= .35) releaseHold();
+      bird.update(time, cueAt);
+    },
+    workCue() {
+      // A failed clip uses the same cue, fading the perched bird in place.
+      bird?.finish();
+      releaseHold();
+    },
     jump(i) {
       sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
+      clearGuide();
       panoramaSpace.disconnect();
       phoneLayout.removeEventListener("change", placePortrait);
       if (viewport.contains(portrait)) main.before(portrait);
@@ -414,8 +459,11 @@ function mount(next, scroll, focus = false) {
   controller =
     route === "story" ? story() : route === "work" ? work() : contactPage();
   ScrollTrigger.refresh();
-  window.scrollTo(0, scroll);
-  ScrollTrigger.update();
+  if (controller.restore) controller.restore(scroll);
+  else {
+    window.scrollTo(0, scroll);
+    ScrollTrigger.update();
+  }
   if (focus) main.focus({ preventScroll: true });
 }
 function go(next, scroll) {
