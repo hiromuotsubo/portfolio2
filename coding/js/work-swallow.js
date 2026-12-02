@@ -1,8 +1,8 @@
 import { gsap } from "gsap";
 
-// The approach runs on its own clock. Takeoff follows the hand in the film.
+// On first entry the approach introduces the film. Replay follows the film's clock.
 const handRisesAt = 2.25;
-export function guideWithSwallow(source, frame, destination, onPerched) {
+export function guideWithSwallow(frame, destination, { project, onPerched } = {}) {
   const bird = document.createElement("div");
   bird.className = "work-swallow";
   bird.setAttribute("aria-hidden", "true");
@@ -16,7 +16,7 @@ export function guideWithSwallow(source, frame, destination, onPerched) {
   document.body.append(bird);
 
   const flight = { amount: 0 };
-  const sequence = gsap.timeline();
+  const sequence = gsap.timeline({ paused: !project });
   let stage = "inbound";
   let fade;
 
@@ -25,17 +25,19 @@ export function guideWithSwallow(source, frame, destination, onPerched) {
     const perch = { x: rim.left + rim.width * .10, y: rim.top + 1 };
     let from = perch, to = perch, cx = perch.x, cy = perch.y;
     const t = flight.amount;
-    if (stage === "inbound") {
-      const card = source.getBoundingClientRect();
+    if (stage === "inbound" && project) {
+      const card = project.getBoundingClientRect();
       from = { x: card.right - 12, y: card.top };
       cx = Math.max(from.x, to.x);
       cy = from.y + (to.y - from.y) * .62;
     } else if (stage !== "perched") {
       const work = destination.getBoundingClientRect();
       // Land just below the end of the underline, clear of the project count.
-      to = { x: work.right, y: work.bottom + bird.offsetWidth * .40 };
-      cx = to.x + 26;
-      cy = from.y + (to.y - from.y) * .24;
+      const underline = { x: work.right, y: work.bottom + bird.offsetWidth * .40 };
+      cx = underline.x + 26;
+      cy = perch.y + (underline.y - perch.y) * .24;
+      if (stage === "inbound") from = underline;
+      else to = underline;
     }
     const u = 1 - t;
     const x = u * u * from.x + 2 * u * t * cx + t * t * to.x;
@@ -60,12 +62,13 @@ export function guideWithSwallow(source, frame, destination, onPerched) {
   }
   position();
   sequence.to(flight, { amount: 1, duration: .72, ease: "sine.inOut", onUpdate: position })
-    .call(() => rest("perched"))
-    .call(onPerched, [], "+=0.20");
+    .call(() => rest("perched"));
+  if (onPerched) sequence.call(onPerched, [], "+=0.20");
   window.addEventListener("resize", position);
 
   return {
     update(time, cueAt) {
+      if (!project && stage === "inbound") sequence.time(time, false);
       if (time < handRisesAt || stage === "arrived") return;
       stage = "outbound";
       bird.classList.remove("at-rest");

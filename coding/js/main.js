@@ -20,10 +20,14 @@ const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
 const { select: selectPortrait, greet } = createNarration(
-  createPortrait(on => {
-    workNav.classList.toggle("cue", on);
-    if (on) controller?.workCue?.();
-  }, (time, cueAt) => controller?.workFrame?.(time, cueAt)),
+  createPortrait({
+    onWorkCue(on) {
+      workNav.classList.toggle("cue", on);
+      if (on) controller?.workCue?.();
+    },
+    onWorkFrame: (time, cueAt) => controller?.workFrame?.(time, cueAt),
+    onWorkReplay: () => controller?.replayWork?.(),
+  }),
 );
 const compact = matchMedia(
   "(prefers-reduced-motion: reduce), (max-height: 510px), (max-width: 700px) and (max-height: 620px), (max-width: 360px) and (max-height: 680px)",
@@ -279,8 +283,10 @@ function story() {
         selectPortrait("story", true);
         holding = true;
         next.setAttribute("aria-disabled", "true");
-        bird = guideWithSwallow(viewport.querySelector(".creation-pair .browser-frame:last-child"),
-          portrait, workNav, () => selectPortrait(mode, false, line));
+        bird = guideWithSwallow(portrait, workNav, {
+          project: viewport.querySelector(".creation-pair .browser-frame:last-child"),
+          onPerched: () => selectPortrait(mode, false, line),
+        });
         // A broken or stalled media device must never strand the visitor.
         deadline = setTimeout(clearGuide, 8500);
       } else {
@@ -308,6 +314,10 @@ function story() {
   };
   return {
     restore: sequence.restore,
+    replayWork() {
+      clearGuide();
+      bird = guideWithSwallow(portrait, workNav);
+    },
     workFrame(time, cueAt) {
       if (!bird) return;
       if (time >= .35) releaseHold();

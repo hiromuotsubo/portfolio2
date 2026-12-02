@@ -104,7 +104,7 @@ function playClip(video, paint, finish, endAt = Infinity) {
   return { pause, resume, cancel };
 }
 
-export function createPortrait(onWorkCue = () => {}, onWorkFrame = () => {}) {
+export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
   const frame = document.querySelector(".portrait");
   const film = frame.querySelector(".portrait-film");
   const replay = frame.querySelector(".portrait-replay");
@@ -280,8 +280,9 @@ export function createPortrait(onWorkCue = () => {}, onWorkFrame = () => {}) {
     else startOrWait();
   }
   replay.addEventListener("click", () => {
-    if (!replay.hidden && replay.getAttribute("aria-disabled") !== "true" && gestures[state] && !motion.matches)
-      set(state, warm, "replay");
+    if (replay.hidden || replay.getAttribute("aria-disabled") === "true" || !gestures[state] || motion.matches) return;
+    set(state, warm, "replay");
+    if (state === "works") onWorkReplay();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) suspend();
