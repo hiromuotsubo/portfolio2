@@ -506,7 +506,7 @@ summary::-webkit-details-marker {
   pointer-events: auto;
 }
 @media (min-width: 701px) {
-  .portrait[data-mode="works"] ~ .voice-panel .voice-controls {
+  .portrait:is([data-mode="works"], [data-mode="farewell"]) ~ .voice-panel .voice-controls {
     margin-right: 76px;
     white-space: nowrap;
   }
@@ -1174,12 +1174,12 @@ figure {
     font-size: 13px;
     line-height: 1.3;
   }
-  .portrait[data-mode="works"] .portrait-replay {
+  .portrait:is([data-mode="works"], [data-mode="farewell"]) .portrait-replay {
     top: auto;
     bottom: 0;
     right: calc(100% + 5px);
   }
-  .portrait[data-mode="works"]:has(.portrait-replay:not([hidden])) ~ .voice-panel {
+  .portrait:is([data-mode="works"], [data-mode="farewell"]):has(.portrait-replay:not([hidden])) ~ .voice-panel {
     right: calc(var(--edge) + var(--frame) + 76px);
   }
   .voice-controls {

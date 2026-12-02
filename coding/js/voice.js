@@ -305,5 +305,11 @@ export function createNarration(setPortrait) {
       updateUI();
     }
   }
-  return { select, greet: () => setSound(true, true) };
+  // If a line is playing, settle() applies the gesture after its last word.
+  function finishWith(gesture) {
+    if (mode === gesture) return;
+    mode = gesture;
+    if (!run) setPortrait(mode, warm);
+  }
+  return { select, finishWith, greet: () => setSound(true, true) };
 }

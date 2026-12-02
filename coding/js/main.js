@@ -19,7 +19,7 @@ const resetFollower = createCursorFollower();
 const menu = document.querySelector(".index-menu");
 const indexList = menu.querySelector("nav");
 const workNav = document.querySelector('.menu a[href="#work"]');
-const { select: selectPortrait, greet } = createNarration(
+const { select: selectPortrait, finishWith, greet } = createNarration(
   createPortrait({
     onWorkCue(on) {
       workNav.classList.toggle("cue", on);
@@ -293,6 +293,7 @@ function story() {
         selectPortrait(mode, i === creation && beat === 1, line);
       }
     }
+    if (i === lastChapter && !endLink.hidden) finishWith("farewell");
     if (cue) {
       if (time >= 0.34) {
         cue.remove();
@@ -408,6 +409,11 @@ function readingStory() {
   sections[0].prepend(image);
   // In the continuous reading layout the two 06 passages share a still portrait.
   sections[5].querySelector(".copy").after(image.cloneNode());
+  const farewell = image.cloneNode();
+  farewell.src = media("portrait-farewell.webp");
+  farewell.alt = "Hiromu facing the viewer after waving goodbye";
+  farewell.loading = "lazy";
+  sections.at(-1).querySelector(".copy").after(farewell);
   sections
     .at(-1)
     .insertAdjacentHTML(

@@ -4,9 +4,10 @@ import { media } from "./scenes.js";
 // Coordinates of the supplied painting's inner lip on the 618 × 564 master.
 const aperture = [40, 38, 538, 482];
 const gestures = {
-  works: { file: "portrait-guide.mp4", cueAt: 72 / 24, label: "Replay the portrait pointing to Work" },
+  works: { file: "portrait-guide.mp4", cueAt: 72 / 24, holdLastFrame: true, label: "Replay the portrait pointing to Work" },
   departure: { file: "portrait-departure.mp4", motionAt: 15 / 24, label: "Replay the portrait stepping out of the frame" },
   clouds: { file: "portrait-clouds.mp4", motionAt: 10 / 24, label: "Replay the portrait moving the clouds" },
+  farewell: { file: "portrait-farewell.mp4", still: "portrait-farewell.webp", holdLastFrame: true, label: "Replay the farewell wave" },
 };
 
 const blinkEnd = 34 / 24;
@@ -111,7 +112,8 @@ export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
   const reflection = frame.querySelector(".portrait-reflection");
   const context = film.getContext("2d", { alpha: false });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  frame.querySelector(".portrait-base").src = media("portrait-story.webp");
+  const base = frame.querySelector(".portrait-base");
+  base.src = media("portrait-story.webp");
   let state, overlay, prepared, playing, timer, light, look;
   let warm = false;
 
@@ -123,7 +125,7 @@ export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
 
   function scheduleBlink(delay = 5400 + Math.random() * 1800) {
     clearTimeout(timer);
-    if (state !== "hidden" && !overlay && !playing && context && !motion.matches && !document.hidden)
+    if (state !== "hidden" && !gestures[state]?.still && !overlay && !playing && context && !motion.matches && !document.hidden)
       timer = setTimeout(playBlink, delay);
   }
   function playBlink() {
@@ -175,18 +177,25 @@ export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
     canvas.setAttribute("aria-hidden", "true");
     const ctx = canvas.getContext("2d");
     const pointsToWork = clip === gestures.works;
-    if (!ctx) {
+    let cued = false;
+    function finish(ok) {
+      playing = null;
       clearLook();
-      release(video);
+      if (!ok && clip.still) base.src = media(clip.still);
+      if (!ok || !clip.holdLastFrame) retireOverlay();
+      if (pointsToWork && !cued) onWorkCue(true);
+      if (ok) replay.hidden = false;
       replay.removeAttribute("aria-disabled");
-      if (pointsToWork) onWorkCue(true);
       scheduleBlink();
+    }
+    if (!ctx) {
+      release(video);
+      finish(false);
       return;
     }
     overlay = canvas;
     frame.append(canvas);
     canvas.getBoundingClientRect();
-    let cued = false;
     playing = playClip(
       video,
       (source, time) => {
@@ -203,15 +212,7 @@ export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
           onWorkCue(true);
         }
       },
-      (ok) => {
-        playing = null;
-        clearLook();
-        if (!pointsToWork || !ok) retireOverlay();
-        if (pointsToWork && !cued) onWorkCue(true);
-        if (ok) replay.hidden = false;
-        replay.removeAttribute("aria-disabled");
-        scheduleBlink();
-      },
+      finish,
     );
   }
 
@@ -245,6 +246,7 @@ export function createPortrait({ onWorkCue, onWorkFrame, onWorkReplay }) {
     }
     const previous = state;
     state = next;
+    if (gestures[previous]?.still) base.src = media("portrait-story.webp");
     clearLook();
     clearTimeout(timer);
     light?.cancel();
