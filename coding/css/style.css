@@ -976,6 +976,7 @@ figure {
   display: grid;
   justify-items: start;
   gap: 8px;
+  font-weight: 500;
 }
 .nominee-link {
   display: inline-flex;
@@ -991,7 +992,6 @@ figure {
 }
 .end-link {
   display: inline-block;
-  font-weight: 500;
   margin-top: 1rem;
   border-bottom: 1px solid;
   padding: 3px 0;
