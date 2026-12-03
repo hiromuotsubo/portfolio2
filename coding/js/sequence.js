@@ -34,6 +34,8 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit, fix
   }
   function createTrigger() {
     fixed = fixedLayout?.matches;
+    // The phone scene follows the toolbar; keep its scroll positions stable.
+    const phoneHeight = fixed ? innerHeight : null;
     if (fixed) {
       track.classList.add("mobile-story-track");
       syncVisibleHeight();
@@ -44,7 +46,7 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit, fix
       trigger: fixed ? track : stage,
       start: "top top",
       end: () => {
-        const distance = Math.round(innerHeight * screensPerUnit * units);
+        const distance = Math.round((phoneHeight ?? innerHeight) * screensPerUnit * units);
         if (fixed) track.style.setProperty("--story-distance", distance + "px");
         return "+=" + distance;
       },
