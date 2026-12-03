@@ -26,9 +26,19 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit, fix
   }
   render(0);
   const track = stage.parentElement;
+  const visibleScreen = window.visualViewport;
+  function syncVisibleHeight() {
+    if (visibleScreen?.scale === 1) {
+      stage.style.setProperty("--story-visible-height", visibleScreen.height + "px");
+    }
+  }
   function createTrigger() {
     fixed = fixedLayout?.matches;
-    if (fixed) track.classList.add("mobile-story-track");
+    if (fixed) {
+      track.classList.add("mobile-story-track");
+      syncVisibleHeight();
+      visibleScreen?.addEventListener("resize", syncVisibleHeight);
+    }
     return ScrollTrigger.create({
       id,
       trigger: fixed ? track : stage,
@@ -46,7 +56,9 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit, fix
   let trigger = createTrigger();
   function clearTrigger() {
     trigger.kill();
-    if (fixedLayout) {
+    if (fixed) {
+      visibleScreen?.removeEventListener("resize", syncVisibleHeight);
+      stage.style.removeProperty("--story-visible-height");
       track.classList.remove("mobile-story-track");
       track.style.removeProperty("--story-distance");
     }
