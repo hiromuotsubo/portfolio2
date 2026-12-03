@@ -6,7 +6,16 @@ import { pinSequence } from "./sequence.js";
 export function projectGallery(main, select, reduced) {
   main.innerHTML = `<article class="project" aria-label="Selected work">
     <div class="project-copy"><span class="project-index"></span><h1></h1><p></p><a class="project-link">View Site</a></div>
-    <a class="project-shot"><img width="1440" height="749" alt=""></a>
+    <figure class="project-visual">
+      <a class="project-shot"><img width="1440" height="749" alt=""></a>
+      <figcaption class="project-award" hidden>
+        <a href="https://www.cssdesignawards.com/sites/hiromu-otsubo/49990" target="_blank" rel="noopener noreferrer">
+          <img src="${media("cssda-special-kudos-white.svg")}" width="38" height="38" alt="">
+          <span>CSS Design Awards · <strong>Special Kudos</strong></span>
+          <span class="award-year">2026</span>
+        </a>
+      </figcaption>
+    </figure>
     <div class="project-ground">
       <div class="project-footer">
         <button type="button" class="project-next">
@@ -25,6 +34,7 @@ export function projectGallery(main, select, reduced) {
   const link = copy.querySelector(".project-link");
   const shot = stage.querySelector(".project-shot");
   const screenshot = shot.querySelector("img");
+  const award = stage.querySelector(".project-award");
   const ground = stage.querySelector(".project-ground");
   const footer = stage.querySelector(".project-footer");
   const nextButton = footer.querySelector(".project-next");
@@ -84,6 +94,7 @@ export function projectGallery(main, select, reduced) {
       screenshot.alt = w.title + " homepage";
       setWorkLink(link, w);
       setWorkLink(shot, w);
+      award.hidden = w.id !== "journey";
       prepare(i + 1);
       prepare(i - 1);
     }

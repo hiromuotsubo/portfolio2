@@ -134,6 +134,10 @@ function bodyText(chapter, text, gesture) {
     '<a class="inline-work work-invitation" href="#work">Open Work</a>',
   );
 }
+const storyEnding = `<div class="story-ending">
+  <a class="end-link" href="#contact">Contact</a>
+  <a class="nominee-link" href="https://www.csswinner.com/details/hiromu-otsubo-a-story-in-shadows/19614" target="_blank" rel="noopener noreferrer">CSS Winner Nominee <span aria-hidden="true">↗</span></a>
+</div>`;
 function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
     `<div class="copy${i === 0 ? " intro-copy" : ""}"${staged ? " inert" : ""}>` +
@@ -154,7 +158,7 @@ function copy(i, paragraphs, titleTag = "h2", staged = false) {
         return (
           '<div class="passage" inert>' +
           body +
-          (last ? '<a class="end-link" href="#contact">Contact</a>' : "") +
+          (last ? storyEnding : "") +
           "</div>"
         );
       })
@@ -204,7 +208,7 @@ function story() {
   panoramaSpace.observe(aweCopy);
   const progressBars = panels.map(panel => panel.querySelector(".chapter-progress"));
   const lastChapter = chapters.length - 1;
-  const endLink = panels[lastChapter].querySelector(".end-link");
+  const ending = panels[lastChapter].querySelector(".story-ending");
   const passages = panels.map(
     (panel) => panel.querySelector(".passages").children,
   );
@@ -271,7 +275,7 @@ function story() {
     const completion = i === lastChapter ? 1 + finalStrokeDuration : chapterLengths[i] - 0.16;
     const fraction = Math.min(1, local / completion);
     progressBars[i].value = fraction;
-    if (i === lastChapter) endLink.hidden = fraction < 1;
+    ending.hidden = i !== lastChapter || fraction < 1;
     const passage = passages[i][Math.min(beat, passages[i].length - 1)];
     const nextStep = startTimes[i] + beat;
     if (nextStep !== step || !activePassage) {
@@ -303,7 +307,7 @@ function story() {
         selectPortrait(mode, i === creation && beat === 1, line, voiceSlot());
       }
     }
-    if (i === lastChapter && !endLink.hidden) finishWith("farewell");
+    if (i === lastChapter && !ending.hidden) finishWith("farewell");
     if (cue) {
       if (time >= 0.34) {
         cue.remove();
@@ -426,12 +430,7 @@ function readingStory() {
   farewell.alt = "Hiromu facing the viewer after waving goodbye";
   farewell.loading = "lazy";
   sections.at(-1).querySelector(".copy").after(farewell);
-  sections
-    .at(-1)
-    .insertAdjacentHTML(
-      "beforeend",
-      '<a href="#contact" class="end-link">Contact</a>',
-    );
+  sections.at(-1).insertAdjacentHTML("beforeend", storyEnding);
   markIndex(0);
   return {
     jump(i) {

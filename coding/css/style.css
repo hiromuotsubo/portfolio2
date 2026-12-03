@@ -972,6 +972,24 @@ figure {
 .project-next:is(:hover, :focus-visible) .project-next-label {
   text-decoration: none;
 }
+.story-ending {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.nominee-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 32px;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.nominee-link:is(:hover, :focus-visible),
+.project-award a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .end-link {
   display: inline-block;
   font-weight: 500;
@@ -1034,11 +1052,36 @@ figure {
 .project-link:hover {
   color: var(--soft);
 }
-.project-shot {
+.project-visual {
+  position: relative;
   height: auto;
   width: 51%;
   aspect-ratio: 2880/1498;
   align-self: flex-start;
+}
+.project-shot {
+  display: block;
+  height: 100%;
+}
+.project-award {
+  position: absolute;
+  inset: calc(100% + 5px) 0 auto;
+}
+.project-award a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: clamp(12px, 1vw, 14px);
+}
+.project-award img {
+  width: clamp(32px, 3vw, 38px);
+  height: auto;
+}
+.award-year {
+  margin-left: auto;
+  color: var(--soft);
 }
 .project-shot img {
   width: 100%;
@@ -1431,7 +1474,7 @@ figure {
   .project p {
     max-width: 25em;
   }
-  .project-shot {
+  .project-visual {
     margin: 4svh auto 0;
     width: 100%;
     max-height: 34svh;
@@ -1563,7 +1606,7 @@ figure {
     margin: 0;
     justify-self: start;
   }
-  .project-shot {
+  .project-visual {
     width: 100%;
     max-height: 36svh;
   }
@@ -1636,6 +1679,21 @@ figure {
     margin: 24px auto 0;
   }
 }
+@media (max-width: 700px) and (min-height: 511px) and (max-height: 740px) {
+  .project-visual:has(.project-award:not([hidden])) {
+    margin-bottom: 49px;
+  }
+}
+@media (max-width: 519px) and (min-height: 511px) and (max-height: 620px) {
+  .project:has(.project-award:not([hidden])) {
+    align-content: start;
+    padding-top: calc(var(--bar) + 8px);
+  }
+  .project-visual:has(.project-award:not([hidden])) {
+    width: min(100%, calc(20svh * 2880 / 1498));
+    margin: 6px auto 0;
+  }
+}
 @media (max-height: 510px) {
   .contact {
     height: auto;
@@ -1666,10 +1724,14 @@ figure {
     font-size: 16px;
     margin-top: 8px;
   }
-  .project-shot {
+  .project-visual {
     width: 48%;
     max-height: 45svh;
     margin: 0;
+  }
+  .project-visual:has(.project-award:not([hidden])) {
+    max-height: calc(45svh - 34px);
+    width: min(48%, calc((45svh - 34px) * 2880 / 1498));
   }
   .project-ground {
     --strip-height: 16svh;
