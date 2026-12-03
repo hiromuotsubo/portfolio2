@@ -2,10 +2,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // The pin and the illustration use the same scroll position, including after
 // layout refreshes. There is no second playhead to restore on back or reload.
-export function pinSequence(stage, id, units, screensPerUnit, render, limit) {
+export function pinSequence(stage, id, units, screensPerUnit, render, limit, fixedLayout) {
   let previous = 0;
   let jumping = false;
+  let fixed;
   function draw(self) {
+    // Ignore the outgoing layout while the media query switches the stage.
+    if (fixed !== fixedLayout?.matches) return;
     const requested = self.progress * units;
     const time = limit && !jumping ? limit(requested, previous) : requested;
     previous = time;
@@ -22,15 +25,39 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit) {
     }
   }
   render(0);
-  const trigger = ScrollTrigger.create({
-    id,
-    trigger: stage,
-    start: "top top",
-    end: () => "+=" + Math.round(innerHeight * screensPerUnit * units),
-    pin: true,
-    onUpdate: draw,
-    onRefresh: draw,
-  });
+  const track = stage.parentElement;
+  function createTrigger() {
+    fixed = fixedLayout?.matches;
+    if (fixed) track.classList.add("mobile-story-track");
+    return ScrollTrigger.create({
+      id,
+      trigger: fixed ? track : stage,
+      start: "top top",
+      end: () => {
+        const distance = Math.round(innerHeight * screensPerUnit * units);
+        if (fixed) track.style.setProperty("--story-distance", distance + "px");
+        return "+=" + distance;
+      },
+      pin: !fixed,
+      onUpdate: draw,
+      onRefresh: draw,
+    });
+  }
+  let trigger = createTrigger();
+  function clearTrigger() {
+    trigger.kill();
+    if (fixedLayout) {
+      track.classList.remove("mobile-story-track");
+      track.style.removeProperty("--story-distance");
+    }
+  }
+  function switchLayout() {
+    const progress = previous / units;
+    clearTrigger();
+    trigger = createTrigger();
+    restore(trigger.start + progress * (trigger.end - trigger.start));
+  }
+  fixedLayout?.addEventListener("change", switchLayout);
   return {
     restore,
     seek(time, behavior = "auto") {
@@ -39,6 +66,9 @@ export function pinSequence(stage, id, units, screensPerUnit, render, limit) {
       if (behavior === "auto") restore(top);
       else window.scrollTo({ top, behavior });
     },
-    destroy: () => trigger.kill(),
+    destroy() {
+      fixedLayout?.removeEventListener("change", switchLayout);
+      clearTrigger();
+    },
   };
 }

@@ -306,7 +306,7 @@ function story() {
       }
     }
   }
-  const sequence = pinSequence(viewport, "story", total, 0.86, render, limitScroll);
+  const sequence = pinSequence(viewport, "story", total, 0.86, render, limitScroll, phoneLayout);
   previous.onclick = () => {
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };

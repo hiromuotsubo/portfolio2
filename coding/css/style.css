@@ -691,6 +691,16 @@ figure {
   justify-content: center;
   overflow: hidden;
 }
+/* The scroll distance belongs to the document. The phone scene follows
+   the visible screen as the browser toolbar opens and closes. */
+.mobile-story-track {
+  height: calc(100dvh + var(--story-distance, 0px));
+}
+.mobile-story-track > .viewport {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+}
 .viewport {
   display: flex;
   flex-direction: column;
