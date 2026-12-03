@@ -2,7 +2,7 @@
   font-family: Cormorant;
   src: url("../assets/media/cormorant-garamond.woff2") format("woff2");
   font-weight: 300 700;
-  font-display: optional;
+  font-display: swap;
 }
 @font-face {
   font-family: DM Sans;

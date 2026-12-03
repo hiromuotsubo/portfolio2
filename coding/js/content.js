@@ -37,7 +37,7 @@ export const chapters = [
   {
     name: "Creation",
     portraitByPassage: { 2: "works" },
-    title: "From Noticing Design to Making My Own.",
+    title: "From Noticing Design to Designing Websites.",
     paragraphs: [
       "After starting my career, I wanted to create designs of my own, so I began studying web design alongside my full-time job.",
       "Through personal projects like Journey and MOTPRI, I’m learning to design websites with visitors in mind—what they’re looking for and how to communicate each site’s message and appeal clearly.",
@@ -46,6 +46,7 @@ export const chapters = [
   },
   {
     name: "Behind This Site",
+    readingIntro: "In the animated version, the shadows follow your scrolling.",
     portraitByPassage: { 1: "departure", 2: "clouds" },
     title: "There’s a Purpose Behind Every Detail.",
     paragraphs: [

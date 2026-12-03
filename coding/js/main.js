@@ -364,7 +364,7 @@ function readingStory() {
     .map(
       (c, i) =>
         '<section class="linear-chapter">' +
-        copy(i, c.paragraphs, i === 0 ? "h1" : "h2") +
+        copy(i, c.readingIntro ? [c.readingIntro, ...c.paragraphs.slice(1)] : c.paragraphs, i === 0 ? "h1" : "h2") +
         '<div class="stage-art"><div class="art-slot"></div></div></section>',
     )
     .join("");
