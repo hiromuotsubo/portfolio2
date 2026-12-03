@@ -978,6 +978,16 @@ figure {
   gap: 8px;
   font-weight: 500;
 }
+/* Reveal the final links below the text without resizing the drawing stage. */
+.passage:has(> .story-ending) {
+  position: relative;
+}
+.passage > .story-ending {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  z-index: 1;
+}
 .nominee-link {
   display: inline-flex;
   align-items: center;
