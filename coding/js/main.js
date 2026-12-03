@@ -137,7 +137,7 @@ function bodyText(chapter, text, gesture) {
 function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
     `<div class="copy${i === 0 ? " intro-copy" : ""}"${staged ? " inert" : ""}>` +
-    chapterLabel(i, staged) +
+    (staged ? '<div class="story-heading">' + chapterLabel(i, true) + "</div>" : chapterLabel(i, false)) +
     "<" +
     titleTag +
     ' class="title">' +
@@ -215,12 +215,22 @@ function story() {
   const [previous, next] = stepper.querySelectorAll("button");
   const phoneLayout = matchMedia("(max-width: 700px)");
   const portrait = document.querySelector(".portrait");
+  const replay = portrait.querySelector(".portrait-replay");
+  const voicePanel = document.querySelector(".voice-panel");
+  const voiceControls = voicePanel.querySelector(".voice-controls");
+  const headings = panels.map(panel => panel.querySelector(".story-heading"));
+  function voiceSlot() {
+    return phoneLayout.matches ? headings[chapter] : null;
+  }
   function placePortrait() {
-    if (phoneLayout.matches && chapter === 5 && step > startTimes[5]) {
-      activePassage.append(portrait);
-    } else if (viewport.contains(portrait)) {
-      main.before(portrait);
-    }
+    const inline = phoneLayout.matches && chapter === 5 && step > startTimes[5];
+    if (inline) activePassage.append(portrait);
+    else if (viewport.contains(portrait)) main.before(portrait);
+    const slot = voiceSlot();
+    if (slot && voicePanel.parentElement !== slot) slot.append(voicePanel);
+    if (!slot && viewport.contains(voicePanel)) main.before(voicePanel);
+    const replayParent = slot && !inline ? voiceControls : portrait;
+    if (replay.parentElement !== replayParent) replayParent.append(replay);
   }
   phoneLayout.addEventListener("change", placePortrait);
   let chapter = -1,
@@ -280,17 +290,17 @@ function story() {
       const line = voiceLine(i, beat);
       const mode = chapters[i].portraitByPassage?.[beat] ?? "story";
       if (mode === "works") {
-        selectPortrait("story", true);
+        selectPortrait("story", true, null, voiceSlot());
         holding = true;
         next.setAttribute("aria-disabled", "true");
         bird = guideWithSwallow(portrait, workNav, {
           project: viewport.querySelector(".creation-pair .browser-frame:last-child"),
-          onPerched: () => selectPortrait(mode, false, line),
+          onPerched: () => selectPortrait(mode, false, line, voiceSlot()),
         });
         // A broken or stalled media device must never strand the visitor.
         deadline = setTimeout(clearGuide, 8500);
       } else {
-        selectPortrait(mode, i === creation && beat === 1, line);
+        selectPortrait(mode, i === creation && beat === 1, line, voiceSlot());
       }
     }
     if (i === lastChapter && !endLink.hidden) finishWith("farewell");
@@ -337,6 +347,8 @@ function story() {
       panoramaSpace.disconnect();
       phoneLayout.removeEventListener("change", placePortrait);
       if (viewport.contains(portrait)) main.before(portrait);
+      if (replay.parentElement !== portrait) portrait.append(replay);
+      if (viewport.contains(voicePanel)) main.before(voicePanel);
       stage.destroy();
       sequence.destroy();
     },
