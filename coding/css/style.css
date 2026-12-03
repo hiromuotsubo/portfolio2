@@ -1356,6 +1356,10 @@ figure {
   :is(.shared-stage, .reading-landscape) .story-art--forest::before {
     left: 52.5%;
   }
+  /* Size the mobile gallery against the space between the copy and the pager. */
+  .shared-stage .art-slot[data-kind="forest"] {
+    height: 100%;
+  }
   .shared-stage [data-kind="forest"] .scene-wrap {
     align-items: flex-end;
   }
@@ -1364,7 +1368,9 @@ figure {
   }
   .shared-stage .photo-strip {
     align-self: center;
-    width: calc(100% - 2 * var(--gutter));
+    /* Leave room below the grid for the photos’ 20px entrance. */
+    margin-bottom: 20px;
+    width: min(calc(100% - 2 * var(--gutter)), calc((100cqh - 24px) * 2.4 + 16px));
   }
   .shared-stage [data-kind="chair"] .scene-item {
     width: min(96%, calc((100cqh - 4px) * 2.65));
@@ -1494,7 +1500,7 @@ figure {
     font-size: clamp(52px, min(22vw, 10.6svh), 100px);
   }
   .shared-stage .photo-strip {
-    width: min(calc(100% - 2 * var(--gutter)), calc((100cqh - 14px) * 1.3));
+    width: min(calc(100% - 2 * var(--gutter)), calc((100cqh - 30px) * 1.3));
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .shared-stage .photo-strip img {
