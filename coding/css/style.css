@@ -980,12 +980,11 @@ figure {
 .nominee-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
+  gap: 0.6em;
   min-height: 32px;
   font-size: 0.8125rem;
-  color: var(--soft);
+  border-bottom: 1px solid;
 }
-.nominee-link:is(:hover, :focus-visible),
 .project-award a:is(:hover, :focus-visible) strong {
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -1034,6 +1033,7 @@ figure {
   font-size: clamp(16px, 1.5vw, 24px);
 }
 .project-link::after,
+.nominee-link::after,
 .contact-links a::after {
   content: "";
   flex: none;
@@ -1045,11 +1045,12 @@ figure {
   transition: transform 300ms ease-out;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.project-link, .contact-links a):is(:hover, :focus-visible)::after {
+  :is(.project-link, .nominee-link, .contact-links a):is(:hover, :focus-visible)::after {
     transform: translate(3px, -3px);
   }
 }
-.project-link:hover {
+.project-link:hover,
+.nominee-link:hover {
   color: var(--soft);
 }
 .project-visual {

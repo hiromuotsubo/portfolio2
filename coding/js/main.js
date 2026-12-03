@@ -136,7 +136,7 @@ function bodyText(chapter, text, gesture) {
 }
 const storyEnding = `<div class="story-ending">
   <a class="end-link" href="#contact">Contact</a>
-  <a class="nominee-link" href="https://www.csswinner.com/details/hiromu-otsubo-a-story-in-shadows/19614" target="_blank" rel="noopener noreferrer">CSS Winner Nominee <span aria-hidden="true">↗</span></a>
+  <a class="nominee-link" href="https://www.csswinner.com/details/hiromu-otsubo-a-story-in-shadows/19614" target="_blank" rel="noopener noreferrer">CSS Winner Nominee</a>
 </div>`;
 function copy(i, paragraphs, titleTag = "h2", staged = false) {
   return (
