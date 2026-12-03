@@ -202,11 +202,12 @@ export function createNarration(setPortrait) {
     const signal = task.aborter.signal;
     task.timer = setTimeout(() => failed(task), 5000);
     // Rest on the registered Story face before speaking. Eye blinks can carry on.
-    setPortrait(slot ? "hidden" : "story", mode === "works" || warm);
+    const showSpeaker = mode !== "hidden";
+    setPortrait(showSpeaker ? "story" : "hidden", mode === "works" || warm);
     updateUI();
     try {
       const unlock = getContext(gesture); // resume synchronously from the button
-      const animate = !slot && !motion.matches;
+      const animate = showSpeaker && !motion.matches;
       const fades = [...document.querySelectorAll(".portrait-gesture")].flatMap(
         (el) => el.getAnimations().map((a) => a.finished),
       );
