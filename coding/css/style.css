@@ -645,6 +645,8 @@ figure {
 }
 .title {
   max-width: 15.7em;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 .title span {
   display: block;
@@ -664,9 +666,7 @@ figure {
 }
 .intro-copy .title {
   font-size: clamp(54px, min(8.5vw, 12svh), 148px);
-  line-height: 0.91;
   font-weight: 550;
-  letter-spacing: -0.055em;
 }
 .intro-copy .body-copy {
   max-width: 32em;
