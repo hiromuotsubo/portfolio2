@@ -1165,6 +1165,12 @@ figure {
 .contact-links a:hover {
   color: #4e654b;
 }
+.contact-credit {
+  margin-top: clamp(16px, 2.5svh, 24px);
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .contact .stage-art {
   height: 40%;
   transform: translateY(10svh);
