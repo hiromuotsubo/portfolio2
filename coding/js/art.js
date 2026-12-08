@@ -21,9 +21,13 @@ function svgElement(tag, attributes = {}, parent) {
   return element;
 }
 
-function forest(element) {
-  const mountains = layer(element, "landscape");
-  mountains.loading = "eager";
+function forest(element, layered) {
+  layer(element, layered ? "ridge-back" : "landscape", "forest-ridge").loading = "eager";
+  if (layered) {
+    for (const side of ["left", "right"]) {
+      layer(element, "forest", "forest-wing forest-wing--" + side).loading = "eager";
+    }
+  }
   return (p) => {
     // Settle onto the original summit coordinates before the photograph arrives.
     element.style.setProperty("--approach", String(1 - p));
@@ -369,11 +373,11 @@ function recap(element) {
 const scenes = { forest, clock, cliffs, chair, recap, walker };
 
 /** Progress comes exclusively from the owning chapter, including reverse scroll. */
-export function createArt(kind) {
+export function createArt(kind, layered = false) {
   const element = document.createElement("div");
   element.className = "story-art story-art--" + kind;
   element.setAttribute("aria-hidden", "true");
-  const draw = scenes[kind](element);
+  const draw = scenes[kind](element, layered);
   const update = (progress) => draw(clamp(progress));
   update(0);
   return { element, update };

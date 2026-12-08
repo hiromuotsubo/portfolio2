@@ -127,7 +127,7 @@ export function mountScene(host, index, still = false) {
   const item = document.createElement("div");
   item.className = "scene-item";
   wrapper.append(item);
-  const art = kind === "creation" ? null : createArt(kind);
+  const art = kind === "creation" ? null : createArt(kind, !still);
   if (art) item.append(art.element);
   let updatePhotos;
   const film =
@@ -139,7 +139,11 @@ export function mountScene(host, index, still = false) {
   function update(t) {
     switch (kind) {
       case "forest": {
-        art.update(phase(t, 0, 0.76));
+        art.update(phase(t, .16, .78));
+        if (!still) {
+          const opening = .10 * phase(t, 0, .8) + .22 * phase(t, 1.05, 1.24);
+          art.element.style.setProperty("--wings", opening);
+        }
         if (t >= 1 && !updatePhotos) updatePhotos = introPhotos(wrapper, item, still);
         updatePhotos?.(t);
         break;
@@ -209,19 +213,22 @@ export function storyStage(host, starts, lengths) {
     const boundary = starts[index];
     const local = time - boundary;
     const length = lengths[index];
-    const before = local < 0.16 && index > 0;
-    const after = length - local <= 0.16 && index < starts.length - 1;
+    const before = local < 0.24 && index > 0;
+    const after = length - local <= 0.28 && index < starts.length - 1;
     const left = before ? index - 1 : index;
     const right = after ? index + 1 : index;
     for (const key of live.keys()) if (key < left || key > right) release(key);
-    const blend = left === right ? 0 : phase(time, starts[right] - 0.16, 0.32);
+    const blend = left === right ? 0 : phase(time, starts[right] - 0.28, 0.52);
     for (let i = left; i <= right; i++) {
       const { slot, scene } = layer(i);
       const incoming = i === right && left !== right;
-      const opacity = incoming ? blend : 1 - blend;
-      const offset = incoming ? (1 - blend) * 15 : -blend * 15;
-      slot.style.opacity = opacity;
-      slot.style.transform = `translateY(${offset}px)`;
+      // The outgoing set clears first. The next set travels less, as if it
+      // were waiting farther back on the same stage. Both follow scroll position.
+      const travel = incoming ? 1 - phase(blend, .18, .82) : phase(blend, 0, .84);
+      slot.style.opacity = 1 - travel;
+      slot.style.transform = travel
+        ? `translateX(${travel * (incoming ? 12 : -26)}%)`
+        : "none";
       slot.setAttribute("aria-hidden", String(i !== index));
       slot.inert = i !== index;
       scene.update(Math.min(lengths[i], Math.max(0, time - starts[i])));

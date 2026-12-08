@@ -466,7 +466,7 @@ function contactPage() {
     contact.scholar +
     '" rel="noopener noreferrer" target="_blank"><span>Google Scholar</span><span class="link-detail">Research &amp; Publications</span></a>' +
     '<footer class="contact-credit">© 2026 Hiromu Otsubo</footer></div><div class="stage-art"><div class="art-slot" data-kind="forest"><div class="scene-item"></div></div></div></section>';
-  const art = createArt("forest");
+  const art = createArt("forest", !compact.matches);
   main.querySelector(".scene-item").append(art.element);
   art.update(1);
   return { destroy() {} };

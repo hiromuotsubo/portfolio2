@@ -797,6 +797,22 @@ figure {
   transform-origin: 47.5% 100%;
   transform: scale(calc(1 + 0.075 * var(--approach)));
 }
+/* Both wings use the original transparent forest; the distant ridge is separate. */
+.forest-wing--left {
+  clip-path: polygon(0 0, 47% 0, 50% 100%, 0 100%);
+  translate: calc(-100% * var(--wings, 0)) 0;
+}
+.forest-wing--right {
+  clip-path: polygon(47% 0, 100% 0, 100% 100%, 50% 100%);
+  translate: calc(100% * var(--wings, 0)) 0;
+}
+@media (max-width: 700px) {
+  .shared-stage [data-kind="forest"] .scene-item:has(.forest-wing) {
+    width: 114%;
+    height: min(100%, 54vw);
+  }
+}
+
 .forest-cue {
   position: absolute;
   top: 27%;
@@ -1072,6 +1088,8 @@ figure {
 }
 .project-shot {
   display: block;
+  position: absolute;
+  inset: 0;
   height: 100%;
 }
 .project-award {
@@ -1108,6 +1126,11 @@ figure {
   width: min(94%, calc(var(--strip-height) * 1730 / 240));
   aspect-ratio: 1730 / 240;
   pointer-events: none;
+}
+.project-landscapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 .project-ground img {
   position: absolute;
@@ -1174,6 +1197,45 @@ figure {
 .contact .stage-art {
   height: 40%;
   transform: translateY(10svh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact:has(.forest-wing) .stage-art {
+    transform: translateY(1svh);
+  }
+  .contact:has(.forest-wing) .forest-wing {
+    animation: open-contact-forest 980ms cubic-bezier(.2,.65,.2,1) both;
+  }
+  .contact .forest-wing--left { --wing-travel: -9%; }
+  .contact .forest-wing--right { --wing-travel: 9%; }
+  .contact:has(.forest-wing) .forest-ridge {
+    animation: settle-ridge 850ms 120ms ease-out both;
+    transform-origin: 50% 100%;
+  }
+  .contact:has(.forest-wing) .contact-links {
+    animation: arrive-contact 540ms 170ms ease-out both;
+  }
+  .project[data-staged] .project-ground {
+    animation: arrive-work 620ms ease-out both;
+  }
+  .project[data-staged] .project-visual {
+    animation: arrive-work 580ms 100ms ease-out both;
+  }
+}
+@keyframes open-contact-forest {
+  from { translate: 0 0; }
+  to { translate: var(--wing-travel) 0; }
+}
+@keyframes settle-ridge {
+  from { transform: scale(1.055); }
+  to { transform: scale(1); }
+}
+@keyframes arrive-contact {
+  from { opacity: .3; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes arrive-work {
+  from { opacity: .4; transform: translateX(6%); }
+  to { opacity: 1; transform: none; }
 }
 .linear-chapter {
   position: relative;

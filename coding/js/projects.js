@@ -7,7 +7,6 @@ export function projectGallery(main, select, reduced) {
   main.innerHTML = `<article class="project" aria-label="Selected work">
     <div class="project-copy"><span class="project-index"></span><h1></h1><p></p><a class="project-link">View Site</a></div>
     <figure class="project-visual">
-      <a class="project-shot"><img width="1440" height="749" alt=""></a>
       <figcaption class="project-award" hidden>
         <a href="https://www.cssdesignawards.com/sites/hiromu-otsubo/49990" target="_blank" rel="noopener noreferrer">
           <img src="${media("cssda-special-kudos-white.svg")}" width="38" height="38" alt="">
@@ -17,6 +16,7 @@ export function projectGallery(main, select, reduced) {
       </figcaption>
     </figure>
     <div class="project-ground">
+      <div class="project-landscapes" aria-hidden="true"></div>
       <div class="project-footer">
         <button type="button" class="project-next">
           <span class="project-next-label"></span>
@@ -32,10 +32,8 @@ export function projectGallery(main, select, reduced) {
   const title = copy.querySelector("h1");
   const description = copy.querySelector("p");
   const link = copy.querySelector(".project-link");
-  const shot = stage.querySelector(".project-shot");
-  const screenshot = shot.querySelector("img");
   const award = stage.querySelector(".project-award");
-  const ground = stage.querySelector(".project-ground");
+  const landscapes = stage.querySelector(".project-landscapes");
   const footer = stage.querySelector(".project-footer");
   const nextButton = footer.querySelector(".project-next");
   const nextLabel = nextButton.querySelector(".project-next-label");
@@ -48,33 +46,30 @@ export function projectGallery(main, select, reduced) {
     img.src = media(id + "-under.webp");
     img.alt = "";
     img.hidden = true;
-    ground.append(img);
+    landscapes.append(img);
     return img;
   });
-  // Decode the next screenshot during the viewing hold, before changing the visible image.
-  const prefetched = new Map();
-  function prepare(i) {
-    if (!works[i] || prefetched.has(i)) return;
-    const img = new Image();
-    img.src = media(works[i].id + ".webp");
-    prefetched.set(i, img);
-    img.decode().catch(() => {});
-  }
+  stage.toggleAttribute("data-staged", !reduced);
+  const shots = works.map((work) => {
+    const anchor = document.createElement("a");
+    anchor.className = "project-shot";
+    setWorkLink(anchor, work);
+    const image = new Image(1440, 749);
+    image.alt = work.title + " homepage";
+    anchor.append(image);
+    anchor.hidden = true;
+    award.before(anchor);
+    return anchor;
+  });
   let active = -1;
-  let arrivals = [];
   function render(time) {
-    const i = Math.floor(time),
-      local = time - i;
+    const current = Math.min(Math.floor(time), lastIndex);
+    const local = time - current;
+    const next = current < lastIndex && !reduced;
+    const groundTravel = next ? phase(local, .66, .32) : 0;
+    const screenTravel = next ? phase(local, .79, .21) : 0;
+    const i = screenTravel >= .5 ? current + 1 : current;
     if (i !== active) {
-      if (active >= 0 && !reduced) {
-        arrivals.forEach((animation) => animation.cancel());
-        arrivals = [copy, shot].map((element) =>
-          element.animate([{ opacity: 0.78 }, { opacity: 1 }], {
-            duration: 180,
-            easing: "ease-out",
-          }),
-        );
-      }
       active = i;
       const w = works[i];
       const hadFooterFocus = footer.contains(document.activeElement);
@@ -90,23 +85,31 @@ export function projectGallery(main, select, reduced) {
       indexLabel.textContent = "Project " + String(i + 1).padStart(2, "0") + " of " + totalLabel;
       title.textContent = w.title;
       description.textContent = w.description;
-      screenshot.src = media(w.id + ".webp");
-      screenshot.alt = w.title + " homepage";
       setWorkLink(link, w);
-      setWorkLink(shot, w);
       award.hidden = w.id !== "journey";
-      prepare(i + 1);
-      prepare(i - 1);
     }
-    const nextBlend =
-      !reduced && i < works.length - 1 ? phase(local, 0.83, 0.17) : 0;
-    nextButton.style.opacity = 1 - 0.42 * nextBlend;
+    nextButton.style.opacity = 1 - .35 * Math.sin(Math.PI * groundTravel);
     strips.forEach((img, j) => {
-      img.hidden = j !== i && !(j === i + 1 && nextBlend > 0);
+      const incoming = j === current + 1;
+      img.hidden = j !== current && !(incoming && groundTravel > 0);
       if (img.hidden) return;
-      const incoming = j !== i;
-      img.style.opacity = incoming ? nextBlend : 1 - nextBlend;
-      img.style.translate = `${incoming ? (1 - nextBlend) * 1.6 : -nextBlend * 1.6}% 0`;
+      img.style.translate = `${100 * (incoming ? 1 - groundTravel : -groundTravel)}% 0`;
+    });
+    shots.forEach((shot, j) => {
+      const image = shot.firstElementChild;
+      if (Math.abs(current - j) <= 1 && !image.hasAttribute("src")) {
+        image.src = media(works[j].id + ".webp");
+      }
+      const incoming = j === current + 1;
+      shot.hidden = j !== current && !(incoming && screenTravel > 0);
+      shot.tabIndex = j === i ? 0 : -1;
+      if (shot.hidden) return;
+      // Both visible portions keep their own destination, including in reverse.
+      const cut = 100 * (1 - screenTravel);
+      shot.style.clipPath = screenTravel > 0
+        ? `inset(0 ${incoming ? 0 : 100 - cut}% 0 ${incoming ? cut : 0}%)`
+        : "none";
+      image.style.translate = `${incoming ? (1 - screenTravel) * 10 : -screenTravel * 10}% 0`;
     });
   }
   const sequence = pinSequence(stage, "work", lastIndex, 0.91, render);
@@ -118,7 +121,6 @@ export function projectGallery(main, select, reduced) {
     jump,
     destroy() {
       sequence.destroy();
-      arrivals.forEach((animation) => animation.cancel());
     },
   };
 }
