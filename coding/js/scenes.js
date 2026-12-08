@@ -213,12 +213,13 @@ export function storyStage(host, starts, lengths) {
     const boundary = starts[index];
     const local = time - boundary;
     const length = lengths[index];
-    const before = local < 0.24 && index > 0;
-    const after = length - local <= 0.28 && index < starts.length - 1;
+    // Chapter-menu jumps land at +.16, after the incoming set has settled.
+    const before = local < .16 && index > 0;
+    const after = length - local <= .60 && index < starts.length - 1;
     const left = before ? index - 1 : index;
     const right = after ? index + 1 : index;
     for (const key of live.keys()) if (key < left || key > right) release(key);
-    const blend = left === right ? 0 : phase(time, starts[right] - 0.28, 0.52);
+    const blend = left === right ? 0 : phase(time, starts[right] - .60, .76);
     for (let i = left; i <= right; i++) {
       const { slot, scene } = layer(i);
       const incoming = i === right && left !== right;

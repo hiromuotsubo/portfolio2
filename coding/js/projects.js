@@ -66,8 +66,8 @@ export function projectGallery(main, select, reduced) {
     const current = Math.min(Math.floor(time), lastIndex);
     const local = time - current;
     const next = current < lastIndex && !reduced;
-    const groundTravel = next ? phase(local, .66, .32) : 0;
-    const screenTravel = next ? phase(local, .79, .21) : 0;
+    const groundTravel = next ? phase(local, .44, .53) : 0;
+    const screenTravel = next ? phase(local, .55, .45) : 0;
     const i = screenTravel >= .5 ? current + 1 : current;
     if (i !== active) {
       active = i;
@@ -112,13 +112,14 @@ export function projectGallery(main, select, reduced) {
       image.style.translate = `${incoming ? (1 - screenTravel) * 10 : -screenTravel * 10}% 0`;
     });
   }
-  const sequence = pinSequence(stage, "work", lastIndex, 0.91, render);
+  const sequence = pinSequence(stage, "work", lastIndex, 0.91, render, { smooth: !reduced });
   function jump(i, behavior = "auto") {
     sequence.seek(Math.min(i + 0.34, lastIndex), behavior);
   }
   nextButton.onclick = () => jump(active + 1, reduced ? "auto" : "smooth");
   return {
     jump,
+    restore: sequence.restore,
     destroy() {
       sequence.destroy();
     },
