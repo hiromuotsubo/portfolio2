@@ -9,6 +9,7 @@ import { createPortrait } from "./portrait.js";
 import { createNarration } from "./voice.js";
 import { guideWithSwallow } from "./work-swallow.js";
 import { pinSequence } from "./sequence.js";
+import { paceStoryInput } from "./story-scroll-input.js";
 import { projectGallery } from "./projects.js";
 import "../assets/scene/art.css";
 
@@ -320,7 +321,10 @@ function story() {
       }
     }
   }
-  const sequence = pinSequence(viewport, "story", total, 0.86, render, { limit: limitScroll, fixedLayout: phoneLayout });
+  const sequence = pinSequence(viewport, "story", total, .86, render, {
+    limit: limitScroll, fixedLayout: phoneLayout, paceAt: stage.paceAt, scrollWeights: stage.scrollWeights,
+  });
+  const stopPacing = paceStoryInput(stage.gesturePace, sequence.pixelsPerUnit);
   previous.onclick = () => {
     if (step > 0) sequence.seek(step - 1 + 0.76, "smooth");
   };
@@ -347,6 +351,7 @@ function story() {
       sequence.seek(startTimes[i] + 0.16);
     },
     destroy() {
+      stopPacing();
       clearGuide();
       panoramaSpace.disconnect();
       phoneLayout.removeEventListener("change", placePortrait);

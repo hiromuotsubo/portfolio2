@@ -1,6 +1,7 @@
 import { createArt } from "./art.js";
 import { creationWorks } from "./content.js";
 import { setWorkLink } from "./work-links.js";
+import { scrollSettleMs } from "./sequence.js";
 
 export const media = (name) => "./assets/media/" + name;
 export const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -11,6 +12,11 @@ const ease = (value) => {
 export const phase = (time, start, duration) => ease((time - start) / duration);
 // The final drawing ends during the second passage, before its reading hold.
 export const finalStrokeDuration = 0.77;
+const fadeEdge = .16; // Either side of a chapter boundary, in passage units.
+const clockTurnDuration = .72;
+const clockHoldSeconds = .55;
+const gesturePace = { perSecond: 1.5, burst: .18 }; // In scroll-distance units.
+const recapWalkEnd = .74;
 const kinds = [
   "forest",
   "clock",
@@ -149,7 +155,7 @@ export function mountScene(host, index, still = false) {
         break;
       }
       case "clock":
-        art.update(phase(t, 1, 0.72));
+        art.update(phase(t, 1, clockTurnDuration));
         break;
       case "cliffs": {
         const opening = 0.64 * phase(t, 1, 0.7) + 0.36 * phase(t, 2, 0.7);
@@ -170,10 +176,9 @@ export function mountScene(host, index, still = false) {
         break;
       }
       case "recap": {
-        art.update(phase(t, 0, 0.74));
+        art.update(phase(t, fadeEdge, recapWalkEnd - fadeEdge));
         const exit = phase(t, .78, .22);
         item.style.opacity = 1 - exit;
-        item.style.transform = `translateY(${exit * 12}%)`;
         break;
       }
       case "walker":
@@ -214,29 +219,48 @@ export function storyStage(host, starts, lengths) {
     const local = time - boundary;
     const length = lengths[index];
     // Chapter-menu jumps land at +.16, after the incoming set has settled.
-    const before = local < .16 && index > 0;
-    const after = length - local <= .60 && index < starts.length - 1;
+    const before = local < fadeEdge && index > 0;
+    const after = length - local <= fadeEdge && index < starts.length - 1;
     const left = before ? index - 1 : index;
     const right = after ? index + 1 : index;
     for (const key of live.keys()) if (key < left || key > right) release(key);
-    const blend = left === right ? 0 : phase(time, starts[right] - .60, .76);
+    const blend = left === right ? 0 : (time - starts[right] + fadeEdge) / (2 * fadeEdge);
     for (let i = left; i <= right; i++) {
       const { slot, scene } = layer(i);
       const incoming = i === right && left !== right;
-      // The outgoing set clears first. The next set travels less, as if it
-      // were waiting farther back on the same stage. Both follow scroll position.
-      const travel = incoming ? 1 - phase(blend, .18, .82) : phase(blend, 0, .84);
-      slot.style.opacity = 1 - travel;
-      slot.style.transform = travel
-        ? `translateX(${travel * (incoming ? 12 : -26)}%)`
-        : "none";
+      slot.style.opacity = incoming ? phase(blend, .18, .82) : 1 - phase(blend, 0, .84);
       slot.setAttribute("aria-hidden", String(i !== index));
       slot.inert = i !== index;
       scene.update(Math.min(lengths[i], Math.max(0, time - starts[i])));
     }
   }
+  const clock = kinds.indexOf("clock");
+  const recap = kinds.indexOf("recap");
+  const clockSettled = 1 + clockTurnDuration;
+  const clockHoldSpan = lengths[clock] - fadeEdge - clockSettled;
+  function paceAt(time) {
+    const index = starts.findLastIndex(start => time >= start);
+    const local = time - starts[index];
+    if ((index > 0 && local < fadeEdge) ||
+        (index < starts.length - 1 && lengths[index] - local <= fadeEdge)) return .36;
+    if (index === clock && local >= 1) {
+      return local < clockSettled ? .55 : clockHoldSpan / clockHoldSeconds;
+    }
+    if (index === recap && local < 1) return .24;
+    return .88;
+  }
+  // Allow the hands to catch up to the scrollbar before counting the viewing time.
+  const clockHoldDistance = gesturePace.burst + gesturePace.perSecond * (clockHoldSeconds + scrollSettleMs / 1000);
+  // Give these two intervals more physical scroll, keeping artwork, captions
+  // and portrait cues on their original chapter timeline.
+  const scrollWeights = [
+    [starts[clock] + clockSettled, clockHoldDistance / clockHoldSpan],
+    [starts[clock] + lengths[clock] - fadeEdge, 1],
+    [starts[recap] + fadeEdge, 2.5],
+    [starts[recap] + recapWalkEnd, 1],
+  ];
   return {
-    update,
+    update, paceAt, scrollWeights, gesturePace,
     destroy() {
       for (const key of live.keys()) release(key);
     },
