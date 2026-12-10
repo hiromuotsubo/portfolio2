@@ -34,8 +34,33 @@ function forest(element, layered) {
   };
 }
 
-function clock(element) {
-  layer(element, "studio");
+let studioId = 0;
+function studioLamp(element) {
+  const sheet = svgElement("svg", { viewBox: "0 0 1086 362" }, element);
+  const defs = svgElement("defs", {}, sheet);
+  const id = "studio-" + ++studioId;
+  const source = svgElement("image", {
+    id, href: sceneDir + "studio.webp", width: 1086, height: 362,
+  }, defs);
+  // The fixture is surrounded by transparent sky down to the foot of its stand.
+  const outline = "M135 0H325V146H175V294H166V305H145V294H135Z";
+  for (const [name, path] of [
+    ["set", "M0 0H1086V362H0Z " + outline],
+    ["lamp", outline],
+  ]) {
+    const clip = svgElement("clipPath", { id: id + "-" + name }, defs);
+    svgElement("path", { d: path, "clip-rule": "evenodd" }, clip);
+  }
+  const place = name => svgElement("use", {
+    href: "#" + source.id, "clip-path": "url(#" + id + "-" + name + ")",
+  }, sheet);
+  place("set");
+  return place("lamp");
+}
+
+function clock(element, layered) {
+  const lamp = layered ? studioLamp(element) : null;
+  if (!lamp) layer(element, "studio");
   const face = svgElement("svg", { viewBox: "0 0 2172 724" }, element);
   const hands = [60, 86].map((length) =>
     svgElement(
@@ -53,7 +78,11 @@ function clock(element) {
     ),
   );
   svgElement("circle", { cx: 1176, cy: 397, r: 9, fill: "#44503e" }, face);
-  return (p) => {
+  return (p, depth) => {
+    if (lamp) {
+      lamp.setAttribute("transform", `translate(${-95 * depth} 0)`);
+      element.style.setProperty("--studio-entry", depth);
+    }
     hands[0].setAttribute("transform", `rotate(${250 + 55 * p} 1176 397)`);
     hands[1].setAttribute("transform", `rotate(${120 + 660 * p} 1176 397)`);
   };
@@ -78,11 +107,27 @@ function cliffs(element) {
   };
 }
 
-function chair(element) {
+function chair(element, layered) {
   layer(element, "room-hard");
   const dappled = layer(element, "room-dappled");
   const soft = layer(element, "room-soft");
-  return (p) => {
+  let doorway;
+  if (layered) {
+    doorway = svgElement("svg", {
+      viewBox: "0 0 1170 299", preserveAspectRatio: "none", class: "room-doorway",
+    }, element);
+    // Two jambs frame the existing illustration. The near leaf shows its
+    // bevel, recessed panel and lever, all in the colours of the room.
+    const door = svgElement("g", { class: "room-door" }, doorway);
+    svgElement("path", { d: "M0 0H142L122 299H0Z", fill: "#263327" }, door);
+    svgElement("path", { d: "M134 0H142L122 299H115Z", fill: "#485441" }, door);
+    svgElement("path", { d: "M0 28L102 13L94 140L0 146ZM0 172L92 164L85 279L0 276Z", fill: "#303e30" }, door);
+    svgElement("path", { d: "M0 28L102 13L94 140M0 172L92 164L85 279", fill: "none", stroke: "#1e2a21", "stroke-width": 3 }, door);
+    svgElement("path", { d: "M105 153Q106 149 110 149L115 149Q118 149 117 154L116 171L109 172L109 159L90 162Q85 162 85 158Z", fill: "#87917b" }, door);
+    svgElement("path", { class: "room-far-jamb", d: "M1118 0H1170V299H1130Z", fill: "#344235" }, doorway);
+  }
+  return (p, depth) => {
+    if (doorway) element.style.setProperty("--room-entry", depth);
     dappled.style.opacity = String(clamp(p * 2));
     soft.style.opacity = String(clamp(p * 2 - 1));
   };
@@ -211,7 +256,8 @@ function createTraveler(sheet, name) {
   return { person, pose };
 }
 
-function walker(element) {
+function walker(element, layered) {
+  const horizon = layered ? layer(element, "ridge-back", "walker-horizon") : null;
   const sheet = svgElement(
     "svg",
     { viewBox: "0 65 2172 615", preserveAspectRatio: "xMidYMax meet" },
@@ -284,6 +330,11 @@ function walker(element) {
     );
     ink.setAttribute("width", x);
     line.style.opacity = p ? "1" : "0";
+    if (horizon) {
+      const fade = clamp((p - .16) / .78);
+      horizon.style.opacity = .57 * (1 - fade * fade * (3 - 2 * fade));
+      horizon.style.transform = `translateX(${-4 * p}%)`;
+    }
   };
 }
 
@@ -302,71 +353,94 @@ function groundAt(x) {
 }
 
 let recapId = 0;
-function recap(element) {
-  const sheet = svgElement(
-    "svg",
-    { viewBox: "-46 76 1420 325", preserveAspectRatio: "xMidYMax meet" },
-    element,
-  );
-  const id = "recap-" + ++recapId;
+function recapScenery(sheet, groundLine, person) {
+  sheet.classList.add("recap-tracking");
+  const id = "recap-depth-" + ++recapId;
   const defs = svgElement("defs", {}, sheet);
-  const fade = svgElement("linearGradient", { id: id + "-fade" }, defs);
-  svgElement("stop", { offset: "0%", "stop-color": "white" }, fade);
-  svgElement("stop", { offset: "100%", "stop-color": "black" }, fade);
-  const mask = svgElement(
-    "mask",
-    { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1322, height: 427 },
-    defs,
-  );
-  const revealed = svgElement(
-    "rect",
-    { x: 0, y: 0, height: 427, fill: "white" },
-    mask,
-  );
-  const edge = svgElement(
-    "rect",
-    { y: 0, width: 22, height: 427, fill: `url(#${id}-fade)` },
-    mask,
-  );
-  // The near edge of the panorama is still masked as the traveller walks past it.
-  // Continue its ground stroke under the shoes until the landscape catches up.
-  const ground = svgElement(
-    "path",
-    {
-      fill: "none",
-      stroke: "#444b38",
-      "stroke-width": 4,
-      "stroke-linecap": "round",
-    },
-    sheet,
-  );
-  sprite(sheet, "recap-land", 0, 0, 1279, 427).setAttribute(
-    "mask",
-    `url(#${id})`,
-  );
+  const sides = svgElement("linearGradient", { id: id + "-edges" }, defs);
+  for (const [offset, color] of [["0%", "black"], ["10%", "white"], ["89%", "white"], ["100%", "black"]]) {
+    svgElement("stop", { offset, "stop-color": color }, sides);
+  }
+  const mask = svgElement("mask", {
+    id, maskUnits: "userSpaceOnUse", x: -20, y: 64, width: 1370, height: 325,
+  }, defs);
+  svgElement("rect", { x: -20, y: 64, width: 1370, height: 325, fill: `url(#${id}-edges)` }, mask);
+  const clip = svgElement("clipPath", { id: id + "-bank" }, defs);
+  svgElement("path", { d: groundLine + " L1350 65 H-20 Z" }, clip);
+  const vignette = svgElement("g", { mask: `url(#${id})` }, sheet);
+  person.before(vignette);
+  const view = svgElement("g", { "clip-path": `url(#${id}-bank)` }, vignette);
+
+  const ridge = svgElement("g", { class: "recap-ridge", opacity: ".47" }, view);
+  const mountain = sprite(ridge, "ridge-back", -110, -106, 1600, 510);
+  mountain.setAttribute("preserveAspectRatio", "none");
+
+  const woods = svgElement("g", { class: "recap-woods" }, view);
+  svgElement("path", {
+    fill: "#c3cab8",
+    d: "M-110 316C20 309 81 330 169 303S334 265 413 282S536 316 631 299S751 270 848 285S970 316 1076 295S1250 272 1310 288S1444 308 1540 263V395H-110Z",
+  }, woods);
+  // Frame existing pieces of the forest and studio in their original aspect ratios.
+  const grove = svgElement("svg", {
+    x: 116, y: 146, width: 370, height: 189, viewBox: "341 309 502 257",
+  }, woods);
+  const groveMask = svgElement("mask", {
+    id: id + "-grove", maskUnits: "userSpaceOnUse", x: 341, y: 309, width: 502, height: 257,
+  }, defs);
+  svgElement("rect", { x: 341, y: 309, width: 502, height: 257, fill: `url(#${id}-edges)` }, groveMask);
+  sprite(grove, "forest", 0, 0, 1752, 584).setAttribute("mask", `url(#${id}-grove)`);
+  const room = svgElement("svg", {
+    x: 1040, y: 197, width: 283, height: 150, viewBox: "938 182 334 177",
+  }, woods);
+  sprite(room, "recap-land", 0, 0, 1279, 427);
+  // The pale strip separates the walking figure from the cut edges of the scenery.
+  svgElement("path", {
+    fill: "#e5e6d9",
+    d: "M-24 323C66 304 122 339 215 324S374 321 461 311S646 331 727 316S872 294 950 312S1118 336 1225 319S1310 309 1355 317V390H-24Z",
+  }, view);
+
+  const foreground = svgElement("g", { mask: `url(#${id})` }, sheet);
+  const verge = svgElement("g", { class: "recap-verge" }, foreground);
+  svgElement("image", { href: sceneDir + "recap-verge.svg", x: 225, y: 316, width: 205, height: 67 }, verge);
+  // A low spray of seed heads crosses the path in front of the ankles.
+  const reeds = svgElement("g", { transform: "translate(965 366)" }, verge);
+  svgElement("path", { d: "M-21 1Q-5-2 15 0T40 0M6 0Q6-18-10-33M10 0Q9-15 18-25M14 0Q22-10 30-12",
+    fill: "none", stroke: "#404937", "stroke-width": 2, "stroke-linecap": "round" }, reeds);
+  svgElement("path", { d: "M-10-32q-9-1-11-11 10 3 11 11Zm4 6q-8 0-12-8 8 0 12 8Zm23 2q-1-10 6-15 2 9-6 15Zm13 12q3-8 13-8-6 8-13 8ZM5 0q-5-13-15-16 11 0 16 12Zm7 0q2-12 10-15-5 5-7 15Z",
+    fill: "#404937" }, reeds);
+  return p => {
+    sheet.style.setProperty("--recap-walk", p);
+    ridge.setAttribute("transform", `translate(${-52 * p} 0)`);
+    woods.setAttribute("transform", `translate(${-125 * p} 0)`);
+    verge.setAttribute("transform", `translate(${-236 * p} 0)`);
+  };
+}
+
+function recap(element, layered) {
+  const sheet = svgElement("svg", {
+    viewBox: "-46 76 1420 325", preserveAspectRatio: "xMidYMax meet",
+  }, element);
+  // The ground and the soles use exactly the same sampled profile.
+  const samples = recapGround.map((height, i) => [i * 32, height]);
+  const groundLine = "M-20 " + groundAt(0) + " L" + samples.map(point => point.join(" ")).join(" L") +
+    " L1350 " + groundAt(1350);
+  const ground = svgElement("path", {
+    d: groundLine, fill: "none", stroke: "#444b38", "stroke-width": 3.6, "stroke-linecap": "round",
+  }, sheet);
+  if (!layered) {
+    sprite(sheet, "recap-land", 0, 0, 1279, 427);
+    ground.setAttribute("d", `M1255 ${groundAt(1255)} Q1305 ${groundAt(1305)} 1336 ${groundAt(1336)}`);
+  }
   const { person, pose } = createTraveler(sheet, "recap");
-  const scale = 0.37;
-  return (p) => {
+  const travel = layered ? recapScenery(sheet, groundLine, person) : null;
+  if (layered) person.before(ground);
+  const scale = .37;
+  return p => {
     const x = 48 + p * 1265;
     const feet = pose(p * 8.3 * 2 * Math.PI, true);
-    const y = groundAt(x);
-    person.setAttribute(
-      "transform",
-      `translate(${x - 221 * scale} ${y - feet * scale}) scale(${scale})`,
-    );
-    const boundary = Math.max(0, x - 38);
-    revealed.setAttribute("width", boundary);
-    edge.setAttribute("x", boundary);
-    const left = Math.max(9, Math.min(boundary - 12, 1254));
-    const right = x + 23;
-    const floor = [[left, groundAt(left)]];
-    for (let step = Math.ceil(left / 32) * 32; step < right; step += 32)
-      floor.push([step, groundAt(step)]);
-    floor.push([right, groundAt(right)]);
-    ground.setAttribute(
-      "d",
-      "M" + floor.map((point) => point.join(" ")).join(" L"),
-    );
+    person.setAttribute("transform",
+      `translate(${x - 221 * scale} ${groundAt(x) - feet * scale}) scale(${scale})`);
+    travel?.(p);
   };
 }
 
@@ -378,7 +452,7 @@ export function createArt(kind, layered = false) {
   element.className = "story-art story-art--" + kind;
   element.setAttribute("aria-hidden", "true");
   const draw = scenes[kind](element, layered);
-  const update = (progress) => draw(clamp(progress));
+  const update = (progress, depth = 0) => draw(clamp(progress), clamp(depth));
   update(0);
   return { element, update };
 }

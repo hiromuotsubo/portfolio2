@@ -46,8 +46,36 @@
 .story-art--walker {
   aspect-ratio: 2172 / 615;
 }
+.story-art > .walker-horizon {
+  inset: auto auto 7% 9%;
+  width: 84%;
+  height: 85%;
+  mask-image:
+    linear-gradient(to right, transparent, black 17%, black 78%, transparent),
+    linear-gradient(to bottom, black 66%, transparent 99%);
+  mask-composite: intersect;
+}
+.story-art--clock > svg {
+  transform: scale(calc(.975 + .025 * var(--studio-entry, 1)));
+  /* Keep the physical dial and its separate SVG hands on the same centre. */
+  transform-origin: 54.14% 54.83%;
+}
 .story-art--recap {
   aspect-ratio: 1420 / 325;
+}
+@media (max-width: 700px) {
+  .story-art--recap:has(.recap-tracking) {
+    aspect-ratio: 1420 / 455;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+  .story-art--recap > .recap-tracking {
+    width: 140%;
+    max-width: none;
+    transform: translateX(calc(-28.5714% * var(--recap-walk, 0)));
+  }
+  /* Counter the camera pan most at the horizon, so the ridge stays distant. */
+  .recap-ridge { translate: calc(300px * var(--recap-walk, 0)) 0; }
+  .recap-woods { translate: calc(135px * var(--recap-walk, 0)) 0; }
 }
 .story-art--chair {
   aspect-ratio: 1170 / 299;
@@ -55,4 +83,14 @@
     linear-gradient(to right, transparent, black 4%, black 96%, transparent),
     linear-gradient(to bottom, transparent, black 5%, black 94%, transparent);
   mask-composite: intersect;
+}
+.story-art--chair:has(.room-doorway) > img {
+  transform: scale(calc(1 + .025 * var(--room-entry, 0)));
+  transform-origin: 50% 85%;
+}
+.room-door {
+  transform: translateX(calc(-14% * var(--room-entry, 0)));
+}
+.room-far-jamb {
+  transform: translateX(calc(6% * var(--room-entry, 0)));
 }

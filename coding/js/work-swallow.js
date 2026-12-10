@@ -47,7 +47,8 @@ export function guideWithSwallow(frame, destination, { project, onPerched } = {}
     const resting = stage === "perched" || stage === "arrived";
     const tilt = resting ? 0 : gsap.utils.clamp(-55, 55, Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI);
     const facing = stage === "arrived" || dx < 0 ? -1 : 1;
-    bird.style.transform = `translate(${x}px, ${y}px) translate(-50%, -85%) scaleX(${facing}) rotate(${tilt}deg)`;
+    const size = stage === "inbound" && project ? 1 + .28 * (1 - t) : 1;
+    bird.style.transform = `translate(${x}px, ${y}px) translate(-50%, -85%) scale(${facing * size}, ${size}) rotate(${tilt}deg)`;
   }
   function rest(next) {
     stage = next;

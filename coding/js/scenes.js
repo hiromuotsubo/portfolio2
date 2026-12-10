@@ -108,9 +108,10 @@ function researchFilm(slot, still) {
   };
 }
 
-function creationPair() {
+function creationPair(still) {
   const pair = document.createElement("div");
   pair.className = "creation-pair";
+  if (!still) pair.classList.add("creation-pair--bench");
   for (const work of creationWorks) {
     const frame = document.createElement("a");
     frame.className = "browser-frame";
@@ -140,7 +141,7 @@ export function mountScene(host, index, still = false) {
     kind === "cliffs"
       ? researchFilm(art.element.querySelector("[data-vr]"), still)
       : null;
-  const pair = kind === "creation" ? creationPair() : null;
+  const pair = kind === "creation" ? creationPair(still) : null;
   if (pair) item.replaceWith(pair);
   function update(t) {
     switch (kind) {
@@ -155,7 +156,7 @@ export function mountScene(host, index, still = false) {
         break;
       }
       case "clock":
-        art.update(phase(t, 1, clockTurnDuration));
+        art.update(phase(t, 1, clockTurnDuration), phase(t, fadeEdge, .74));
         break;
       case "cliffs": {
         const opening = 0.64 * phase(t, 1, 0.7) + 0.36 * phase(t, 2, 0.7);
@@ -164,12 +165,13 @@ export function mountScene(host, index, still = false) {
         break;
       }
       case "chair":
-        art.update(0.5 * phase(t, 1, 0.72) + 0.5 * phase(t, 2, 0.72));
+        art.update(0.5 * phase(t, 1, 0.72) + 0.5 * phase(t, 2, 0.72), phase(t, fadeEdge, .74));
         break;
       case "creation": {
         const appear = 0.18 + 0.82 * phase(t, 0, 0.64);
         pair.style.opacity = appear;
         pair.style.transform = `translateY(${(1 - appear) * 16}px)`;
+        if (!still) pair.style.setProperty("--bench-entry", phase(t, fadeEdge, .70));
         // The matte retreats down the screen, leaving the fine outline in place.
         const reveal = phase(t, 1, 0.74);
         pair.style.setProperty("--reveal", reveal);
